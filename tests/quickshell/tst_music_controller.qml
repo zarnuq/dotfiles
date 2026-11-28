@@ -260,6 +260,31 @@ TestCase {
         compare(closeSpy.count, 0);
     }
 
+    // `/` and n/N on Directories walk the pane's rows, not the hidden queue.
+    function test_searchOnABrowsePane() {
+        var rows = [{ name: "Alpha" }, { name: "beta" }, { name: "Gamma" }, { name: "Betamax" }];
+        controller.pane = {
+            browse: { rows: rows, count: rows.length, cursor: 0 },
+            labelOf: row => row.name
+        };
+        controller.setTab(1);
+        verify(press(Qt.Key_Slash));
+        verify(controller.searching);
+        controller.updateQuery("BETA");
+        compare(controller.pane.browse.cursor, 1);
+        controller.finishSearch(false);
+        verify(press(Qt.Key_N));
+        compare(controller.pane.browse.cursor, 3);
+        verify(press(Qt.Key_N, Qt.ShiftModifier));
+        compare(controller.pane.browse.cursor, 1);
+        compare(controller.cursor, 0);
+
+        // A pane without `browse` (Lyrics) leaves both keys alone.
+        controller.pane = {};
+        verify(!press(Qt.Key_Slash));
+        verify(!press(Qt.Key_N));
+    }
+
     function test_overlayDismissalConsumesTheKey() {
         press(Qt.Key_QuoteLeft);
         compare(controller.overlay, "help");

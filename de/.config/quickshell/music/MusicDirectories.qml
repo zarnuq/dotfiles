@@ -15,6 +15,9 @@ Item {
     property bool busy: false
 
     readonly property string status: list.status
+    // For the controller's `/` search; labelOf is what a row shows.
+    readonly property var browse: list
+    function labelOf(row) { return root.nameOf(row) + " " + (row.Artist || ""); }
 
     // A ".." row whenever we are not at the root, so going up is visible.
     readonly property var rows: root.path === "" ? root.entries

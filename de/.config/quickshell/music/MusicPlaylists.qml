@@ -18,6 +18,11 @@ Item {
     readonly property bool inPlaylist: root.opened !== ""
     readonly property var rows: root.inPlaylist ? root.songs : root.playlists
     readonly property string status: list.status
+    // For the controller's `/` search; labelOf is what a row shows.
+    readonly property var browse: list
+    function labelOf(row) {
+        return root.inPlaylist ? root.client.songTitle(row) + " " + (row.Artist || "") : row.playlist;
+    }
 
     function refresh(): void {
         root.busy = true;

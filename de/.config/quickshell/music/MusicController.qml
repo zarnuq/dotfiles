@@ -1,7 +1,8 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import "RowSync.js" as RowSync
 
-// Pure state: imports nothing but QtQuick, and deliberately so — that is what
+// Pure state: imports nothing but QtQuick and RowSync.js, deliberately — that is what
 // lets tests/quickshell/tst_music_controller.qml load it standalone under
 // qmltestrunner. Reaching for Config.s() or Theme here would pull in the root
 // directory, which imports Quickshell, and the suite would stop running.
@@ -65,28 +66,6 @@ QtObject {
     }
     onQueueChanged: if (root._ready) root.updateQueue();
 
-    // Preserve unchanged model rows so edits do not reset the ListView.
-    function syncRows(oldQueue, newQueue): void {
-        var oldCount = oldQueue.length;
-        var newCount = newQueue.length;
-        var limit = Math.min(oldCount, newCount);
-        var prefix = 0;
-        while (prefix < limit && oldQueue[prefix].Id === newQueue[prefix].Id) prefix++;
-        var suffix = 0;
-        while (suffix < limit - prefix
-               && oldQueue[oldCount - 1 - suffix].Id === newQueue[newCount - 1 - suffix].Id)
-            suffix++;
-
-        var removeCount = oldCount - prefix - suffix;
-        var insertCount = newCount - prefix - suffix;
-        if (removeCount > 0) root.rowModel.remove(prefix, removeCount);
-        for (var i = 0; i < insertCount; i++) {
-            if (prefix + i >= root.rowModel.count) root.rowModel.append({ n: 0 });
-            else root.rowModel.insert(prefix + i, { n: 0 });
-        }
-        root._lastInsert = { at: prefix, count: insertCount, removed: removeCount };
-    }
-
     function updateQueue(): void {
         var hay = new Array(root.queue.length);
         var marks = {};
@@ -97,7 +76,7 @@ QtObject {
             if (root.isMarked(song)) marks[song.Id] = true;
         }
         var grew = root.queue.length - root._prevQueue.length;
-        root.syncRows(root._prevQueue, root.queue);
+        root._lastInsert = RowSync.sync(root.rowModel, root._prevQueue, root.queue, song => song.Id);
         root._prevQueue = root.queue;
         // Net growth, not the diff's insert count: reordering with J/K inserts
         // and removes the same span and must not read as an addition.
@@ -141,26 +120,43 @@ QtObject {
                && root._hay[i].indexOf(root.query.toLowerCase()) >= 0;
     }
 
+    // `/` and n/N on a browse pane walk its rows instead of the queue. A pane
+    // opts in with `browse` (its MusicList) and `labelOf(row)`, the text matched.
+    readonly property var _browse: root.tab !== 0 && root.pane && root.pane.browse
+                                   ? root.pane.browse : null
+
+    function _hit(i) {
+        if (!root._browse) return root.matches(i);
+        var row = root._browse.rows[i];
+        return root.query !== "" && row !== undefined
+               && root.pane.labelOf(row).toLowerCase().indexOf(root.query.toLowerCase()) >= 0;
+    }
+    function _at() { return root._browse ? root._browse.cursor : root.cursor; }
+    function _goTo(i): void {
+        if (root._browse) root._browse.cursor = i;
+        else root.cursor = i;
+    }
+
     function findMatch(from, direction) {
-        var count = root.queue.length;
+        var count = root._browse ? root._browse.count : root.queue.length;
         if (count === 0 || root.query === "") return -1;
         for (var step = 1; step <= count; step++) {
             var i = ((from + direction * step) % count + count) % count;
-            if (root.matches(i)) return i;
+            if (root._hit(i)) return i;
         }
         return -1;
     }
 
     function jumpMatch(direction): void {
-        var i = root.findMatch(root.cursor, direction);
-        if (i >= 0) root.cursor = i;
+        var i = root.findMatch(root._at(), direction);
+        if (i >= 0) root._goTo(i);
     }
 
     function updateQuery(text): void {
         root.query = text;
-        if (text === "" || root.matches(root.cursor)) return;
-        var i = root.findMatch(root.cursor - 1, 1);
-        if (i >= 0) root.cursor = i;
+        if (text === "" || root._hit(root._at())) return;
+        var i = root.findMatch(root._at() - 1, 1);
+        if (i >= 0) root._goTo(i);
     }
 
     function finishSearch(cancel): void {
@@ -265,6 +261,9 @@ QtObject {
 
     function setTab(i): void {
         if (i < 0 || i >= root.tabs.length || i === root.tab) return;
+        // One query for every tab, so it must not follow you: a Directories
+        // find would highlight queue rows, and a queue find would drive n/N here.
+        root.query = "";
         root.searching = false;
         root.tab = i;
     }
@@ -325,6 +324,12 @@ QtObject {
             root.setTab(event.key - Qt.Key_1); return;
         case Qt.Key_Tab: root.cycleTab(1); return;
         case Qt.Key_Backtab: root.cycleTab(-1); return;
+        case Qt.Key_Slash:
+            if (root.tab === 0 || root._browse) { root.searching = true; root.query = ""; return; }
+            break;
+        case Qt.Key_N:
+            if (root.tab === 0 || root._browse) { root.jumpMatch(shift ? -1 : 1); return; }
+            break;
         }
 
         // The queue bindings below would act on rows that are not on screen.
@@ -344,8 +349,6 @@ QtObject {
             return;
         case Qt.Key_Return:
         case Qt.Key_Enter: root.playSelected(); return;
-        case Qt.Key_Slash: root.searching = true; root.query = ""; return;
-        case Qt.Key_N: root.jumpMatch(shift ? -1 : 1); return;
         case Qt.Key_D:
             // The queue's Shift+D binding takes priority over Ctrl+D.
             if (shift) { root.client.clearQueue(); root.clearMarks(); return; }

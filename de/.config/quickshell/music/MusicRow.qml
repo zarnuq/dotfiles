@@ -14,7 +14,10 @@ MusicRowChrome {
 
     required property MusicList list
     required property int index
-    required property var modelData
+    // The list's model is a row count (see MusicList); the record is read here.
+    // `|| {}` covers the instant between `rows` shrinking and the model
+    // catching up, when a delegate can be re-evaluated past the end.
+    readonly property var modelData: root.list.rows[root.index] || ({})
     property string icon: ""
     property string label: ""
     property string detail: ""

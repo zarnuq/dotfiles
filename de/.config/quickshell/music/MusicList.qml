@@ -1,14 +1,18 @@
 pragma ComponentBehavior: Bound
 import QtQuick
+import "RowSync.js" as RowSync
 
 // Shared browse list for the non-queue tabs: virtualized rows, keyboard cursor,
-// hover guard. The queue keeps its own incremental row model because it is
-// edited underneath the user; these panes replace their content wholesale on
-// navigation, so a plain array model is both adequate and correct.
+// hover guard. Like the queue, the view's model is a count-only ListModel
+// synced by RowSync and rows read their record by index: a plain array model
+// threw the view back to the top whenever a pane re-read the list in place
+// (deleting a playlist song, a library rescan).
 Item {
     id: root
 
     property var rows: []
+    property var _prevRows: []
+    property ListModel _rowModel: ListModel {}
     property int cursor: 0
     property Component rowDelegate: null
     property string emptyText: "nothing here"
@@ -69,13 +73,18 @@ Item {
     }
 
     // A new list must not inherit the old one's pointer baseline.
-    onRowsChanged: Ui.resetHover()
+    onRowsChanged: {
+        Ui.resetHover();
+        RowSync.sync(root._rowModel, root._prevRows, root.rows,
+                     row => row.file || row.directory || row.playlist || row._type || (row._new ? "new" : ""));
+        root._prevRows = root.rows;
+    }
 
     ListView {
         id: list
         anchors.fill: parent
         clip: true
-        model: root.rows
+        model: root._rowModel
         currentIndex: root.cursor
         boundsBehavior: Flickable.StopAtBounds
         cacheBuffer: 0

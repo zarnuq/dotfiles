@@ -45,7 +45,7 @@ Rectangle {
         prompt: "/"
         fieldOffset: Ui.s(12)
         textSize: Ui.fs(12)
-        placeholder: "search the queue"
+        placeholder: root.controller.tab === 0 ? "search the queue" : "search this list"
         field.focus: root.controller.searching
         onTextChanged: root.controller.updateQuery(searchField.text)
         onVisibleChanged: if (searchField.visible) { searchField.text = ""; searchField.field.forceActiveFocus(); }
