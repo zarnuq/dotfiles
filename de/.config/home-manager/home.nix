@@ -28,6 +28,7 @@
     sops
     age
     chromium
+    obscura
     claude-code
     vscode
     termius

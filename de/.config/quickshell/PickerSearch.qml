@@ -27,8 +27,10 @@ Item {
     signal extraKey(var event)
 
     // The box is rebuilt each time it appears, but Picker hands focus to the
-    // box's root first, so the field has to take it back.
-    function reset(): void { field.text = ""; field.forceActiveFocus(); }
+    // box's root first, so the field has to take it back. The new field is
+    // already empty, so clearing it fires no textChanged: the last open's query
+    // has to be dropped by hand or it keeps filtering behind a blank field.
+    function reset(): void { field.text = ""; root.picker.query = ""; field.forceActiveFocus(); }
 
     Field {
         id: field

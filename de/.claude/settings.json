@@ -10,7 +10,10 @@
     ],
     "defaultMode": "auto"
   },
-  "model": "opus",
+  "env": {
+    "CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY": "1"
+  },
+  "model": "sonnet",
   "skillOverrides": {
     "anthropic-skills:resume-ats-optimizer": "off",
     "anthropic-skills:computer-use": "off",
@@ -111,6 +114,7 @@
       "effortLevel": "high"
     }
   },
+  "advisorModel": "opus",
   "tui": "fullscreen",
   "skipDangerousModePermissionPrompt": true,
   "theme": "dark",
