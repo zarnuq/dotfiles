@@ -132,6 +132,23 @@ intitle:"index of" password
 
 **Image TBS filters:** Append `&tbs=itp:face` to Google Image URLs to filter for faces only (strips logos/banners). See [web-and-dns.md](web-and-dns.md).
 
+## Metasearch (local SearXNG)
+
+Self-hosted SearXNG at `https://search.zarz.org` with a JSON API and no login. It is reachable only from the home LAN or WireGuard, so use it from local sessions only. Use it for bulk or scripted queries (usernames, quoted strings, many dorks); keep built-in web search for general research.
+
+```bash
+# JSON results: title, url, content, engines
+curl -s -G https://search.zarz.org/search --data-urlencode 'q="exact phrase" target' --data-urlencode format=json \
+  | jq -r '.results[] | "\(.url)\t\(.title)"'
+# Check .unresponsive_engines: upstream engines rate-limit self-hosted instances and drop out silently.
+```
+
+- Single-engine bangs in the query: `!gh` GitHub, `!wp` Wikipedia, `!osm` OpenStreetMap, `!ddg` DuckDuckGo, `!bii` Bing Images. `!wp` answers in `.infoboxes`, not `.results`.
+- Google, Bing, Yandex and Brave web engines are disabled on this instance; the default Google results come from `google cse`.
+- `!!g <query>` (two `!`) redirects to Google itself, for AI Overviews or full operator support.
+- No reverse image search: use Google Lens, Yandex or TinEye (see [geolocation-and-media.md](geolocation-and-media.md)).
+- Queries leave from the home IP; SearXNG does not anonymise against the engines.
+
 ## Google Docs/Sheets
 
 - Try `/export?format=csv`, `/pub`, `/gviz/tq?tqx=out:csv`, `/htmlview`. See [web-and-dns.md](web-and-dns.md).
