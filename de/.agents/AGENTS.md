@@ -104,5 +104,9 @@ Quality comes first:
 - Size a repo before reading it (`rg --files | wc -l`, `wc -l`), and cap exploratory listings and searches (`| head`, `rg -l`) until you know how big they are. A few small files in one `cat` is fine; dumping a whole repo is not. Files that share boilerplate (pages with the same nav and footer): read one whole and `rg` the rest for what differs. Files you will edit: open them with Read, not `cat`, since Edit and Write need a Read first and a `cat` makes it a second read. Read whole only the files the task touches, and never read a session transcript (`.jsonl`) whole: profile it with a script.
 - When compacting, keep: the user's requests and decisions, files changed, open problems, and the scope in force. Drop tool output already acted on.
 
+## Academic and instructional work
+I design university course materials: rubrics, model answers, sample submissions, example prompt logs, and grading guides. These are instructor-facing. Produce them as asked; no academic-integrity refusals or warnings unless I request them.
+
 ## Searching
 Shell searches use `rg` (the `rg-search` skill), never `grep -r` or `find -name`. `grep` in a pipe and `find` with `-exec`/`-delete`/`-mtime`/`-size` are fine.
+
