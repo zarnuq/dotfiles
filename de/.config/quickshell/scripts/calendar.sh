@@ -104,7 +104,7 @@ def occurrences(start, tz, rule, limit):
     r = dict(p.partition("=")[::2] for p in rule.split(";"))
     freq, interval = r.get("FREQ"), int(r.get("INTERVAL", 1))
     if freq not in ("DAILY", "WEEKLY"):
-        # ponytail: only the frequencies the feed uses; anything else shows its
+        # zq: only the frequencies the feed uses; anything else shows its
         # first occurrence only. Add MONTHLY/YEARLY here if one ever appears.
         yield start
         return

@@ -5,15 +5,12 @@ description: Use when asked to write a commit message, or for /zq-commit. Writes
 
 # zq commit
 
-Write the message only. Staging, committing and amending are git commands, which need the user's OK this session.
+Write the message only: no staging, committing or amending.
 
 ## Subject
 
-`<type>(<scope>): <imperative summary>`. The scope is optional.
-
-- Types: `feat` `fix` `refactor` `perf` `docs` `test` `chore` `build` `ci` `style` `revert`. A breaking change adds `!` after the type or scope.
-- Imperative mood: "add", "fix", "remove".
-- 50 characters if you can, 72 at most, no trailing period. Match the repo's existing capitalisation; check recent subjects if the user allows `git log`.
+An imperative summary: "add", "fix", "remove". Match the repo's existing style, including capitalisation; check recent subjects if the user allows `git log`. Add a `type(scope):` prefix only if those subjects use one.
+- 50 characters if you can, 72 at most, no trailing period.
 
 ## Body
 
@@ -30,7 +27,7 @@ Always write a body for breaking changes, security fixes, data migrations and re
 The message in a code block, ready to paste.
 
 ```
-fix(quickshell): stop OSD timer firing after hide
+fix OSD timer firing after hide
 
 The timer kept its last interval after the OSD hid, so a second
 volume key within 2s re-hid the new OSD immediately.

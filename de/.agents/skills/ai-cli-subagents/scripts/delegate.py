@@ -489,9 +489,9 @@ def selftest():
     vibe = build_cmd("vibe", "p", False, "x", None)
     assert vibe[-2:] == ["-p", "p"] and "--model" not in vibe and "read_file" in vibe
     os.environ.pop("CLAUDE_CODE_SESSION_ID", None)  # no orchestrator: always-import only
-    pre, names = skills_preamble([])
-    assert ("ponytail:ponytail" in names) == ("ponytail" in plugin_paths())
-    assert "\nname: ponytail" not in pre  # frontmatter stripped
+    pre, names = skills_preamble(["zq-review"])
+    assert "zq-review" in names
+    assert "\nname: zq-review" not in pre  # frontmatter stripped
     try:
         skills_preamble(["no-such-skill-xyz"])
         raise AssertionError("missing --skill must fail loudly")

@@ -17,19 +17,19 @@ Read what the user pointed at and the code it touches until you can explain how 
 
 ## 2. Understand the want
 
-- Get them describing first: what it's for and why. Offering a menu of guesses steers them.
-- One specific question at a time, tied to what they've said.
+- Get them describing first: what it's for and why, in free text. Offering a menu of guesses steers them.
+- Then put every question in one prompt through the harness's question tool (`AskUserQuestion` in Claude Code takes at most 4 questions with 2-4 options each: cut to the questions that change the design, and split only past 4). Without one, one message. Tie each question to what they've said, with your recommendation first.
 - Play it back in short chunks: what you understood as theirs, and what you filled in as your proposal, with the reason. End each chunk by asking what's wrong or missing.
 - A default you choose silently is one they can't reject: say your defaults out loud.
 
 ## 3. Lay out the approaches
 
-Two or three ways to build it, each with what it trades off, and your pick first with one sentence why. Run the zq ladder on each: the cheapest approach that holds usually wins. They choose.
+Two or three ways to build it, each with what it trades off, and your pick first with one sentence why. Run the zq ladder on each: the cheapest approach that holds usually wins. They choose through the same prompt, your pick first.
 
 ## 4. Size it, then write it down
 
 - **Small change:** a short design in the chat (intent, the approach chosen, constraints, non-goals), a line or two each.
-- **Project:** the same points written as a doc that a capable builder could plan from without coming back to ask. Save it to a file only if they want one, and ask where.
+- **Project:** the same points written as a doc that a capable builder could plan from without coming back to ask. Ask in a prompt whether to save it to a file, and where.
 - **Several independent projects:** say so, agree an order, and take them one at a time.
 
 Approval covers only what they saw. If the work grows mid-task, stop, say so, and step up a size.
@@ -41,6 +41,7 @@ Approval covers only what they saw. If the work grows mid-task, stop, say so, an
 - Each step is one action with a checkable result: the test with its assertions, the exact signature and file, or the command plus the output that means it passed.
 - A plan decides what the builder can't decide alone. "Handle edge cases" decides nothing. A plan longer than the code it describes has written the code.
 - Self-check before handing it over: every requirement maps to a task, names stay consistent across tasks, and each failure mode the design implies has a test.
+- A choice that is the user's (scope, order, a trade-off) goes in a prompt, not a sentence inside the plan.
 
 ## 6. Executing
 

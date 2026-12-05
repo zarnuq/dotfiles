@@ -35,7 +35,7 @@ Widget {
 
         // 10 is reach's floor (a keybind must never be able to black the screen
         // out), so the bar measures the 10..100 range rather than 0..100.
-        // ponytail: dragging back to the exact value brightness.zon already holds
+        // zq: dragging back to the exact value brightness.zon already holds
         // is no change to reach, so it is ignored; nudge it a step off and back.
         Slider {
             icon: "󰃟"; label: "brightness"; color: Theme.yellow

@@ -228,7 +228,7 @@ def main(argv):
 
 if __name__ == "__main__":
     STATE.mkdir(parents=True, exist_ok=True)
-    # ponytail: one lock serialises overlapping runs (rapid wallpaper changes);
+    # zq: one lock serialises overlapping runs (rapid wallpaper changes);
     # it doesn't order them, so a slow older run can still land last.
     with open(STATE / "lock", "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)

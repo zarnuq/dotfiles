@@ -11,7 +11,7 @@ No fix before a root cause. A fix without one is a guess, and a guess that seems
 
 - Read the whole error: stack trace, line numbers, codes. Separate what you observed from what you're inferring.
 - Reproduce it reliably. Can't? Gather more data; don't guess.
-- What changed? Recent edits, dependency or config changes, environment differences. Reading `git log`/`git diff` needs the user's OK.
+- What changed? Recent edits, dependency or config changes, environment differences.
 - Several components (script calls service calls DB)? Log what enters and leaves each boundary, run once, and find where it breaks before reading deeper.
 - Bad value deep in a call stack: trace it back to where it was born. Fix there, not where it surfaced.
 

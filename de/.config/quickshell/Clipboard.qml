@@ -19,7 +19,7 @@ import QtQuick
 // only logged if it changed: cliphist exits 0 without storing (whitespace-only,
 // CLIPBOARD_STATE=sensitive), and the top entry must not be re-stamped then.
 // A re-copy gets a fresh id from cliphist, so the newest line per id wins.
-// ponytail: the log only grows (~15 bytes a copy); prune against
+// zq: the log only grows (~15 bytes a copy); prune against
 // `cliphist list` if it ever matters.
 Scope {
     id: root

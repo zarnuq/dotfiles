@@ -40,7 +40,7 @@ Singleton {
     }
 
     // mpvpaper manages its own layer-shell background surfaces.
-    // ponytail: demuxer-max-bytes=512KiB (default 150MB) — 2MB loop file needs nothing more
+    // zq: demuxer-max-bytes=512KiB (default 150MB) — 2MB loop file needs nothing more
     function startVideo(): void {
         stopVideo();
         Quickshell.execDetached(["mpvpaper", "-o",
