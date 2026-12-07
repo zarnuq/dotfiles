@@ -1,0 +1,19 @@
+// monitors/laptop.zon — one reach display layout: the laptop panel alone.
+//
+// Selected by the `monitors.zon` SYMLINK in the parent directory:
+//
+//     ln -sfn monitors/laptop.zon ~/.config/reach/monitors.zon
+//     kill -HUP $(pidof reach)          # or Super+Shift+r
+//
+// The panel must sit at 0,0 when it is the only head. docked.zon puts it at
+// 0,1080 (below DP-5); used undocked, that offset reaches Wine/Proton games
+// through XWayland, and Unity games (Bloons TD 6) clip the cursor to
+// (0,0)-(1920,1200), so every click lands on the window corner.
+//
+// Array ORDER is monitor numbering: it decides focusmon/tagmon direction and the
+// `.monitor` index that window rules in config.zon use.
+.{
+    .monitors = .{
+        .{ .name = "eDP-1", .w = 1920, .h = 1200, .x = 0, .y = 0 },
+    },
+}
