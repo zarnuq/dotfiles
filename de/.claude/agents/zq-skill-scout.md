@@ -1,6 +1,6 @@
 ---
 name: zq-skill-scout
-description: Finds and vets installable agent skills for a language, framework or tool (e.g. "Zig 0.16", "FastAPI", "Python packaging") on a cheap model. Returns a short ranked shortlist with install commands. Never installs anything.
+description: Finds and vets installable agent skills for a language, framework or tool (e.g. "Zig 0.16", "FastAPI", "Python packaging") on a cheap model. Returns a short ranked shortlist with install commands. Never installs anything. Run only when the user asks; install only with their yes; if they decline, record it in that repo's project memory.
 model: haiku
 effort: low
 tools: Bash, WebFetch

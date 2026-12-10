@@ -1,0 +1,42 @@
+{
+  "tray_minimize": false,
+  "tray_start_minimized": false,
+  "allow_microphone": true,
+  "zoom": 1.0,
+  "chats_emoticons": false,
+  "chats_formatting": true,
+  "calls_incoming": true,
+  "notify_enabled": true,
+  "notify_content": 0,
+  "notify_sound": true,
+  "notify_muted_mentions": true,
+  "data_attachments": true,
+  "data_stickers": true,
+  "data_avatars": true,
+  "emoji_recent": [
+    "\ud83d\udca9"
+  ],
+  "keep_deleted": true,
+  "folders": [
+    {
+      "name": "CCSO",
+      "chats": [
+        "ckanXlqKkCeCssj7rjGIUt5fGQyRbtuDelJvdSBEIuA=",
+        "AbSG/doDx32idItv+NJQpoOzr/iT5nLg3cIE+VBF4NQ=",
+        "/JmE9osV/ZH1LqVy/4arC+1kPGDLK0URrWnhL+HQOh4=",
+        "Xj+/KNY5NaU+HHBLSSZEj1AiePK2nScWZyh3NmKWhgM=",
+        "sMzkutYS2Mti+JRH9zG51AkQG3PU4FU3nDfhuyn0TAs=",
+        "FH0Pu/PvVGF4tLA4eDQC0+UpgpkdjkzLPEoeQKoWyiE=",
+        "x495kxLAVsan1BPTSCrDXcvLsfQmYHBxMeQFrXYsREI=",
+        "iYx9osRMGp9gdhLc5FyxhLjacFfCpOsQNH5cnB3dd0w=",
+        "q/1TlFVXwgH2RYO9HshnZ0S6Y89SfYymIytZjulgn8Y=",
+        "qSLh/6ARAHyQmEeI/HCkiWww+FlkRFVFBihVRAoDe0E=",
+        "eSEvKwHWsHKhKvaSV5cFmTEr6tFrojJAc0q1In/tHrI=",
+        "6ssKB3OL1ZUhDnrAMEcQv377smQgL+eGD7B0KHIL1zU=",
+        "Xz5nmc8gOBsG0BoKiPH7i0rbQ676GT3JmZqJPH1WLak="
+      ]
+    }
+  ],
+  "folder": "All",
+  "clock_24": false
+}
