@@ -55,6 +55,7 @@
     ],
     "SubagentStart": [
       {
+        "matcher": "^(Explore|Plan)$",
         "hooks": [
           {
             "type": "command",

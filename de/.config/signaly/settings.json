@@ -14,9 +14,10 @@
   "data_stickers": true,
   "data_avatars": true,
   "emoji_recent": [
-    "\ud83d\udca9"
+    "💩"
   ],
   "keep_deleted": true,
+  "clock_24": false,
   "folders": [
     {
       "name": "CCSO",
@@ -37,6 +38,5 @@
       ]
     }
   ],
-  "folder": "All",
-  "clock_24": false
+  "folder": "Groups"
 }

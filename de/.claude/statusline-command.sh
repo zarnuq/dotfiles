@@ -2,7 +2,6 @@
 # Claude Code two-line truecolor statusline
 # Line 1: model(effort) | mode | ctx | 5h | 7d | cost | velocity
 # Line 2: cwd | branch/worktree
-input=$(cat)
 R='\033[0m'
 P='\033[38;2;110;110;110m | \033[0m'
 
@@ -34,13 +33,15 @@ usage_emoji() {
 }
 
 {
+    IFS= read -r rate_limits
     IFS= read -r model; IFS= read -r effort; IFS= read -r mode
     IFS= read -r used_pct; IFS= read -r cost
     IFS= read -r added; IFS= read -r removed
     IFS= read -r five_pct; IFS= read -r five_reset
     IFS= read -r seven_pct; IFS= read -r seven_reset
     IFS= read -r cwd; IFS= read -r git_wt; IFS= read -r orig_br
-} < <(echo "$input" | jq -r '
+} < <(jq -r '
+    (.rate_limits | {five_hour, seven_day} | tojson),
     (.model.display_name // "unknown"),
     (.effort.level // ""),
     (.output_style.name // ""),
@@ -63,7 +64,7 @@ usage_emoji() {
 if [ -n "$five_pct" ] || [ -n "$seven_pct" ]; then
     usage_dir="${XDG_STATE_HOME:-$HOME/.local/state}/ai-usage"
     mkdir -p "$usage_dir"
-    echo "$input" | jq -c '.rate_limits | {five_hour, seven_day}' > "$usage_dir/claude.json"
+    printf '%s\n' "$rate_limits" > "$usage_dir/claude.json"
 fi
 
 # Line 1
