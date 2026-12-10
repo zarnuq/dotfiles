@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
 """Claude Code hooks for zq, wired in ~/.claude/settings.json.
 
-prompt    UserPromptSubmit: a fresh-session nudge once the context passes
-          BIG_CONTEXT tokens; silent below that.
-subagent  SubagentStart: inject AGENTS.md's zq sections into the subagent
-          types that don't load CLAUDE.md.
+prompt    UserPromptSubmit: suggest a fresh session when the user explicitly
+          starts a new task in a large context.
+subagent  SubagentStart: brief read-only workers that skip CLAUDE.md.
 """
 import json
 import os
 import re
 import sys
+from pathlib import Path
 
-AGENTS = os.path.expanduser("~/.agents/AGENTS.md")
 # zq: Explore and Plan skip CLAUDE.md, general-purpose and custom agents load it
 # (tested 2026-11-22). Re-test after Claude Code updates.
 NO_CLAUDE_MD = {"Explore", "Plan"}
+AGENTS = Path.home() / ".agents/AGENTS.md"
 # zq: fixed threshold; the model can't see its own context size, so the hook
 # reads it from the transcript's last usage block. Tune here if it nags early.
 BIG_CONTEXT = 150_000
@@ -47,13 +47,9 @@ def context_tokens(path):
     return 0
 
 
-def sections(text, names):
-    found = []
-    for name in names:
-        m = re.search(rf"^## {re.escape(name)}\n.*?(?=^## |\Z)", text, re.M | re.S)
-        if m:
-            found.append(m.group(0).strip())
-    return "\n\n".join(found)
+def starts_new_task(prompt):
+    return re.match(r"^\s*(?:new (?:task|topic|project)|switching (?:tasks|topics))\s*[:.\n—-]",
+                    prompt, re.I) is not None
 
 
 def emit(event, context):
@@ -67,29 +63,29 @@ def main(mode):
         return
     if mode == "prompt":
         try:
-            path = json.load(sys.stdin).get("transcript_path", "")
+            event = json.load(sys.stdin)
         except ValueError:
-            path = ""
-        tokens = context_tokens(path) if path else 0
+            return
+        if not starts_new_task(event.get("prompt", "")):
+            return
+        tokens = context_tokens(event.get("transcript_path", ""))
         if tokens > BIG_CONTEXT:
             emit("UserPromptSubmit",
-                 f"Context is ~{tokens // 1000}k tokens and every turn re-reads it: "
-                 "at the next phase break, say so and suggest /compact, or a fresh "
-                 "session naming the files it should start from.")
+                 f"The user started a new task with ~{tokens // 1000}k tokens in "
+                 "context. Mention a fresh session once if it would help, then proceed.")
     elif mode == "subagent":
         try:
             agent = json.load(sys.stdin).get("agent_type", "")
         except ValueError:
             agent = ""
-        if agent not in NO_CLAUDE_MD:
-            return
-        try:
-            with open(AGENTS) as f:
-                context = sections(f.read(), ["Replies (zq voice)", "Coding (zq core)"])
-        except OSError:
-            return
-        if context:
-            emit("SubagentStart", context)
+        if agent in NO_CLAUDE_MD:
+            try:
+                rules = re.search(r"^## Hard rules\n(.+?)(?=^## |\Z)", AGENTS.read_text(),
+                                  re.M | re.S)
+            except OSError:
+                rules = None
+            limits = rules.group(1).strip() if rules else "Limit inspection to local read-only actions."
+            emit("SubagentStart", limits + "\nStay within session scope. Return file:line or decisive command output.")
     elif mode == "selftest":
         selftest()
 
@@ -119,6 +115,9 @@ def selftest():
         check([rec("assistant", 200_000), boundary, rec("user")], 0)
         check([rec("assistant", 200_000), boundary, rec("assistant", 9)], 14)
         assert context_tokens(os.path.join(d, "missing.jsonl")) == 0
+    assert starts_new_task("New topic: tune the mixer")
+    assert starts_new_task("Switching tasks. Check my configs")
+    assert not any(starts_new_task(p) for p in ("again", "next", "still broken", "new task failed"))
     print("zq-hook selftest: ok")
 
 

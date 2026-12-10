@@ -18,7 +18,8 @@ edit only scratch copies. Details and recipes: [references/examples.md](referenc
 - A paused or manual session is the user's. Never `resume` it yourself; wait.
 - Claim the desktop for any multi-step sequence, and release it afterwards. A
   refusal names the holder: wait, don't steal it. `kill` every app you launched
-  before `unclaim`; nothing else cleans up after you.
+  before `unclaim`; nothing else cleans up after you. Exception: the user asked
+  to keep an app (a lab in a browser). Leave it running and tell them its PID.
 - Work ends on this desktop. Anything that would touch the host (installing
   into the real Zen, opening a file in a host app): hand the user the file or
   command and let them do it.
@@ -42,6 +43,7 @@ agent-desk shot --scale 0.5 /tmp/s.png        # read it before choosing coordina
 agent-desk move X Y; agent-desk click left
 agent-desk type -- 'literal text, café λ'
 agent-desk key Ctrl+Shift+z                   # XKB names; write Shift chords naturally
+agent-desk key Ctrl+a BackSpace Return        # several chords in one call; --repeat N, --delay MS
 agent-desk unclaim
 ```
 
@@ -62,9 +64,17 @@ Also: `focus ID`, `close ID`, `geometry ID X Y W H`, `scroll down 3`,
 `clip set -- TEXT` / `clip get` (private clipboard, `--type text/html`),
 `record start PATH` / `record stop`, `opened` (links apps tried to open; never
 opened), `find-text TEXT` (OCR → `X Y`), `compare A B --diff D` (pixel diff),
-`a11y tree`. Coordinates are screen pixels; the window fills the screen at 0,0.
-No 2× correction. An input that might silently do nothing: `shot` before and
-after, then `compare` them. Browsers: recipe in examples.md.
+`a11y tree`, `ocr --region X Y W H` (prints the text: read instructions and
+terminals without a screenshot each), `wait-idle --region X Y W H` (watch only
+that area, e.g. not a clock). Coordinates are screen pixels; the window fills
+the screen at 0,0. No 2× correction. An input that might silently do nothing:
+`shot` before and after, then `compare` them. Browsers (Firefox, Zen,
+Chromium): recipes in examples.md.
+
+**Remote consoles** (a VM screen in a browser tab: noVNC, Guacamole, lab
+consoles) forward physical keys, so plain `type` arrives as `1234…` and
+`key asciitilde` as `` ` ``. Use `type --keycodes -- 'text'` (US keys, real
+Shift) and Shift chords (`Shift+grave`). Recipe in examples.md.
 
 ## Obsidian / doc-works
 

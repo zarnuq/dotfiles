@@ -9,7 +9,7 @@ Write the message only: no staging, committing or amending.
 
 ## Subject
 
-An imperative summary: "add", "fix", "remove". Match the repo's existing style, including capitalisation; check recent subjects if the user allows `git log`. Add a `type(scope):` prefix only if those subjects use one.
+An imperative summary: "add", "fix", "remove". Check recent subjects with `git log` and match their capitalisation. Add a `type(scope):` prefix only if those subjects use one.
 - 50 characters if you can, 72 at most, no trailing period.
 
 ## Body

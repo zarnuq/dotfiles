@@ -7,7 +7,17 @@
       "Bash(doas *)",
       "Bash(sudo *)",
       "Bash(su *)",
-      "Bash(git *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git push *)",
+      "Bash(git fetch *)",
+      "Bash(git pull *)",
+      "Bash(git merge *)",
+      "Bash(git rebase *)",
+      "Bash(git reset *)",
+      "Bash(git restore *)",
+      "Bash(git checkout *)",
+      "Bash(git clean *)",
       "Bash(nmcli con mod *)",
       "Bash(nmcli connection modify *)"
     ],
@@ -88,7 +98,6 @@
       }
     }
   },
-  "outputStyle": "Concise",
   "effortLevel": "high",
   "advisorModel": "opus",
   "tui": "fullscreen",
@@ -100,6 +109,7 @@
   "autoMode": {
     "soft_deny": [
       "$defaults",
+      "Require session consent for Git writes except a temporary switch to an existing local branch for inspection in a clean, idle worktree and the return to the original checkout. Read-only Git commands are preapproved.",
       "Bash(rm -rf:*) on /home/miles/dotfiles — irreversible local destruction of personal config history not already covered by defaults",
       "Bash(stow -D:*) outside de/ (unstow operations touching paths beyond this repo's managed directories)"
     ],

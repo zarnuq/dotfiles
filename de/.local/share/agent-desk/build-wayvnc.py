@@ -41,8 +41,7 @@ with tempfile.TemporaryDirectory(prefix='agent-wayvnc-') as temp:
     main.write_text(text)
     meson = source / 'meson.build'
     text = meson.read_text()
-    # Release tarballs don't need VCS discovery. The owner disallows Git calls,
-    # including build-system invocations of Git.
+    # Release tarballs already carry the version and do not need VCS discovery.
     start = text.index("git = find_program('git'")
     end = text.index("add_project_arguments('-DPROJECT_VERSION", start)
     text = text[:start] + text[end:]

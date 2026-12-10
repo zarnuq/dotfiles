@@ -14,7 +14,7 @@ python3 <skill-dir>/scripts/delegate.py status            # headroom per CLI; co
 python3 <skill-dir>/scripts/delegate.py run codex "<prompt>" --cd <repo>
 python3 <skill-dir>/scripts/delegate.py run agy   "<prompt>" --cd <repo> --edit
 python3 <skill-dir>/scripts/delegate.py run auto  "<prompt>" --prefer agy,vibe,codex
-python3 <skill-dir>/scripts/delegate.py run codex - --cd <repo> --edit --skill superpowers:test-driven-development   # prompt on stdin
+python3 <skill-dir>/scripts/delegate.py run codex - --cd <repo> --edit --skill zq-tdd   # prompt on stdin
 ```
 
 `run` prints the subagent's final answer, then one footer line: `[cli ok|QUOTA|FAILED secs tokens log=<path>]`. Exit codes: 0 ok, 1 failed, 2 quota hit (the script records a cooldown), 124 timeout. Use `-` as the prompt to pipe a long prompt over stdin.
@@ -91,15 +91,9 @@ DONE WHEN: `pytest tests/test_sync.py -q --count 50` (pytest-repeat is installed
 REPLY WITH: plain text, at most 8 lines: root cause, files changed, test result.
 ```
 
-## Importing your skills
+## Importing skills for a task
 
-Subagents don't load Claude's skills, plugins or hooks, so `run` makes them adopt the orchestrator's skills automatically. It pastes each skill's body, with frontmatter stripped, ahead of the task, from three sources in this order:
-
-1. **`<skill-dir>/always-import.txt`**: imported on every run. It is empty now: the zq rules reach Codex and agy through their linked `AGENTS.md`. A plugin skill is skipped when its plugin is disabled in Claude Code.
-2. **This Claude session**: `run` reads the transcript at `$CLAUDE_CODE_SESSION_ID`. It imports every hook-started mode (`PONYTAIL MODE ACTIVE — level: ultra` becomes `ponytail:ponytail`, sent with its active level) and every skill Claude has invoked with the Skill tool. So if Claude loaded `superpowers:test-driven-development` or `kubernetes-skill` for this task, the subagent gets it too, with no flag needed. Skills matching a glob in `<skill-dir>/never-import.txt` are dropped: ones that only work inside Claude Code (artifacts, config, browser), or that orchestrate Claude subagents and the user (brainstorming, skill-creator, this skill).
-3. **`--skill <name>`**: adds a skill the session hasn't loaded, as `plugin:skill` or a bare name under `~/.claude/skills`. An explicit `--skill` overrides `never-import.txt`, and an unknown name fails before anything is sent.
-
-The footer lists what was sent (`skills=zq-review,zq-plan`), so check it rather than assuming. Imported text counts against the subagent's quota, not Claude's. Use `--no-import` for a quick question where the rules would only add tokens. To stop a skill from ever being forwarded, add it to `never-import.txt`.
+By default the wrapper sends the task alone. Add `--skill zq-review` to include that skill’s instructions, or use `--skill plugin:skill` for an enabled plugin. Repeat the flag for additional skills. The footer lists each imported skill once. Unknown names fail before the child starts. Existing `--no-import` commands still send the bare task.
 
 ## Running
 

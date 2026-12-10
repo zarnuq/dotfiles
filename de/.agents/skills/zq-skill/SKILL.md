@@ -10,7 +10,7 @@ A skill is a reusable technique, not the story of how one problem got solved. Wr
 ## Where things go (this setup)
 
 - Always-on rules: `de/.agents/AGENTS.md`. Every CLI loads it, on every turn, so keep it tight.
-- On-demand skills: `de/.agents/skills/<name>/SKILL.md`. Every CLI sees `~/.agents/skills`. Claude needs a per-skill link in `~/.claude/skills`.
+- On-demand skills: `de/.agents/skills/<name>/SKILL.md`. Claude's `~/.claude/skills` links to the shared directory.
 - Large or rarely used libraries: a router skill plus unregistered skills, like `ctf` and `redteam`.
 - Claude subagents: `de/.claude/agents/<name>.md`.
 

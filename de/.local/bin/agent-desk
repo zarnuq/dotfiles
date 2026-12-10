@@ -208,6 +208,64 @@ def chord_symbols(chord):
     return [keysym(name) for name in names]
 
 
+_us_chords = None
+
+def us_chord(char):
+    """The US-layout chord that types CHAR on a real keyboard: `Shift+grave`
+    for ~. For `type --keycodes`: remote consoles (noVNC, Guacamole, browser VM
+    consoles) forward the physical key and the Shift press, not the symbol, so
+    wtype's made-up keymap reaches them as 1, 2, 3…"""
+    global _us_chords
+    if _us_chords is None:
+        keysym('a')  # loads _xkb
+        _xkb.xkb_keysym_to_utf32.argtypes = (ctypes.c_uint32,)
+        _xkb.xkb_keysym_to_utf32.restype = ctypes.c_uint32
+        char_of = lambda name: chr(_xkb.xkb_keysym_to_utf32(keysym(name)))
+        _us_chords = {' ': 'space', '\n': 'Return', '\t': 'Tab'}
+        for base, shifted in SHIFTED.items():
+            if base != 'Tab':
+                _us_chords[char_of(base)] = base
+                _us_chords[char_of(shifted)] = 'Shift+' + base
+        for letter in 'abcdefghijklmnopqrstuvwxyz':
+            _us_chords[letter], _us_chords[letter.upper()] = letter, 'Shift+' + letter
+    if char not in _us_chords:
+        raise ValueError(f'type --keycodes sends US-layout keys only; {char!r} has none')
+    return _us_chords[char]
+
+
+def press(rfb, symbols, hold=0):
+    for symbol in symbols:
+        rfb.key(symbol, True)
+    time.sleep(hold)
+    for symbol in reversed(symbols):
+        rfb.key(symbol, False)
+
+
+def timing(opts, count):
+    """--hold/--delay in ms. zq: a long sequence blocks the single-threaded
+    supervisor (pause/stop wait for it) and the client's 90 s socket timeout, so
+    one call is capped at 60 s; a cancellable worker thread would lift that."""
+    hold, delay = (int(opts.get(name, 0)) / 1000 for name in ('--hold', '--delay'))
+    if not (0 <= hold <= 2 and 0 <= delay <= 2):
+        raise ValueError('--hold and --delay must be 0..2000 ms')
+    if count * (hold + delay) > 60:
+        raise ValueError(f'{count} keys at --hold + --delay would take over 60 s; split the call')
+    return hold, delay
+
+
+def leading_options(args, flags=(), values=()):
+    """Options a request carries before its operands, then an optional '--'."""
+    opts = {}
+    while args and args[0] in flags + values:
+        if args[0] in flags:
+            opts[args[0]], args = True, args[1:]
+        elif len(args) < 2:
+            raise ValueError(f'{args[0]} needs a value')
+        else:
+            opts[args[0]], args = args[1], args[2:]
+    return opts, args[1:] if args[:1] == ['--'] else args
+
+
 def reach_request(env, command):
     with socket.socket(socket.AF_UNIX, socket.SOCK_SEQPACKET) as sock:
         sock.settimeout(5)
@@ -718,27 +776,44 @@ class Desktop:
     def input(self, command, args):
         rfb = self.rfb
         if command == 'type':
+            opts, args = leading_options(args, ('--keycodes',), ('--hold', '--delay'))
             if len(args) != 1 or len(args[0]) > 4000:
                 raise ValueError('type requires one literal string, at most 4000 characters')
             if rfb.keys or rfb.buttons:
                 raise RuntimeError('release held input before typing text')
+            if '--keycodes' in opts:
+                chords = [chord_symbols(us_chord(c)) for c in args[0]]  # all checked before any key
+                hold, delay = timing(dict({'--delay': 15}, **opts), len(chords))
+                for symbols in chords:
+                    press(rfb, symbols, hold)
+                    time.sleep(delay)
+                return
+            if len(opts):
+                raise ValueError('--hold/--delay apply to type --keycodes only')
             # Seed an unheld Escape release so Chromium doesn't discard a
             # leading space assigned to wtype's first generated keycode.
             subprocess.run(['wtype', '-p', 'Escape', '-d', '2', '--', args[0]], env=self.env,
                            check=True, capture_output=True, text=True, timeout=20)
         elif command == 'key':
-            mode = 'chord'
-            if args and args[0] in ('--down', '--up'):
-                mode, args = args[0], args[1:]
-            if len(args) != 1:
-                raise ValueError('key requires one chord, e.g. Ctrl+Shift+p')
-            symbols = chord_symbols(args[0])
-            if mode != '--up':
-                for symbol in symbols:
+            opts, args = leading_options(args, ('--down', '--up'), ('--hold', '--delay', '--repeat'))
+            repeat = int(opts.get('--repeat', 1))
+            if not args or not 1 <= repeat <= 100:
+                raise ValueError('key requires chords, e.g. Ctrl+Shift+p Return; --repeat 1..100')
+            if ('--down' in opts or '--up' in opts) and (len(opts) > 1 or len(args) > 1):
+                raise ValueError('key --down/--up take one chord and no other option')
+            chords = [chord_symbols(chord) for chord in args] * repeat
+            if '--down' in opts:
+                for symbol in chords[0]:
                     rfb.key(symbol, True)
-            if mode != '--down':
-                for symbol in reversed(symbols):
+            elif '--up' in opts:
+                for symbol in reversed(chords[0]):
                     rfb.key(symbol, False)
+            else:
+                hold, delay = timing(dict({'--delay': 15}, **opts), len(chords))
+                for i, symbols in enumerate(chords):
+                    press(rfb, symbols, hold)
+                    if i < len(chords) - 1:
+                        time.sleep(delay)
         elif command == 'move':
             if len(args) != 2:
                 raise ValueError('move requires X Y')
@@ -898,18 +973,20 @@ def start(args):
     raise RuntimeError(f'startup timed out; inspect {root}/supervisor.log')
 
 
-def capture(window=None):
-    """A fresh screenshot of the output (or one window) as a PIL image, plus its
-    screen offset. Goes through the supervisor like `shot`."""
+def capture(window=None, region=None):
+    """A fresh screenshot of the output (or one window, or a region X Y W H) as
+    a PIL image, plus its screen offset. Goes through the supervisor like `shot`."""
     from PIL import Image
     path = runtime() / f'capture-{os.getpid()}.ppm'
+    where = (['--window', str(window)] if window is not None else
+             ['--region', *map(str, region)] if region else [])
     try:
-        request('shot', (['--window', str(window)] if window is not None else []) + [str(path)])
+        request('shot', where + [str(path)])
         image = Image.open(path)
         image.load()
     finally:
         path.unlink(missing_ok=True)
-    offset = (0, 0)
+    offset = tuple(region[:2]) if region else (0, 0)
     if window is not None:
         w = next(w for w in request('windows')['windows'] if w['id'] == window)
         offset = (w['x'], w['y'])
@@ -935,7 +1012,7 @@ def wait_idle(args):
     start = time.monotonic()
     previous, still_since = None, None
     while True:
-        frame, _ = capture(args.window)
+        frame, _ = capture(args.window, args.region)
         now = time.monotonic()
         if previous is not None and changed_fraction(previous, frame) <= args.threshold:
             still_since = still_since or now
@@ -982,26 +1059,41 @@ def find_text(args):
             time.sleep(.35)
 
 
+OCR_SCALE, OCR_PAD = 2, 20  # tesseract misses glyphs touching the image edge
+
+
+def tesseract(image, *options):
+    """tesseract's output for IMAGE: dark themes inverted, upscaled, padded."""
+    from PIL import ImageOps, ImageStat
+    if not shutil.which('tesseract'):
+        raise RuntimeError('missing tesseract (app-text/tesseract)')
+    gray = image.convert('L')
+    if ImageStat.Stat(gray).mean[0] < 128:
+        gray = ImageOps.invert(gray)
+    gray = ImageOps.expand(gray.resize((gray.width * OCR_SCALE, gray.height * OCR_SCALE)), OCR_PAD, fill=255)
+    path = runtime() / f'ocr-{os.getpid()}.png'
+    try:
+        gray.save(path)
+        return subprocess.run(['tesseract', str(path), '-', *options], capture_output=True,
+                              text=True, timeout=60, check=True).stdout
+    finally:
+        path.unlink(missing_ok=True)
+
+
+def ocr(args):
+    """On-screen text as text, in reading order. Spacing is kept, so terminal
+    columns and code indentation survive; check layout on a screenshot."""
+    image, _ = capture(args.window, args.region)
+    print(tesseract(image, '--psm', str(args.psm), '-c', 'preserve_interword_spaces=1').rstrip())
+
+
 def find_text_once(args):
     """Screen coordinates of TEXT, found by OCR (tesseract) for apps with no DOM
     or accessibility tree. Prints one 'X Y' centre per match, first match only
     unless --all. Dark themes are inverted and the image upscaled 2x first."""
-    from PIL import ImageOps, ImageStat
-    if not shutil.which('tesseract'):
-        raise RuntimeError('missing tesseract (app-text/tesseract)')
     image, (ox, oy) = capture(args.window)
-    gray = image.convert('L')
-    if ImageStat.Stat(gray).mean[0] < 128:
-        gray = ImageOps.invert(gray)
-    scale, pad = 2, 20  # tesseract misses glyphs touching the image edge
-    gray = ImageOps.expand(gray.resize((gray.width * scale, gray.height * scale)), pad, fill=255)
-    path = runtime() / f'ocr-{os.getpid()}.png'
-    try:
-        gray.save(path)
-        tsv = subprocess.run(['tesseract', str(path), '-', '--psm', '11', 'tsv'], capture_output=True,
-                             text=True, timeout=60, check=True).stdout
-    finally:
-        path.unlink(missing_ok=True)
+    tsv = tesseract(image, '--psm', '11', 'tsv')
+    scale, pad = OCR_SCALE, OCR_PAD
     words = []
     for row in tsv.splitlines()[1:]:
         cols = row.split('\t')
@@ -1086,7 +1178,15 @@ def main():
     p.add_argument('--timeout', type=float, default=15)
     p.add_argument('--quiet', type=float, default=.5, help='seconds without change')
     p.add_argument('--threshold', type=float, default=.0005, help='changed-pixel fraction still counted as idle')
-    p.add_argument('--window', type=int, metavar='ID')
+    where = p.add_mutually_exclusive_group()
+    where.add_argument('--window', type=int, metavar='ID')
+    where.add_argument('--region', type=int, nargs=4, metavar=('X', 'Y', 'W', 'H'),
+                       help='watch only this area (e.g. to ignore a clock)')
+    p = sub.add_parser('ocr', help='OCR: print the text on screen')
+    where = p.add_mutually_exclusive_group()
+    where.add_argument('--window', type=int, metavar='ID')
+    where.add_argument('--region', type=int, nargs=4, metavar=('X', 'Y', 'W', 'H'))
+    p.add_argument('--psm', type=int, default=6, help='tesseract page segmentation (6: one block, 4: columns)')
     p = sub.add_parser('compare', help='pixel-compare two images (exit 1 above --tolerance)')
     p.add_argument('a')
     p.add_argument('b')
@@ -1121,6 +1221,13 @@ def main():
             mode = p.add_mutually_exclusive_group()
             mode.add_argument('--down', action='store_true')
             mode.add_argument('--up', action='store_true')
+            p.add_argument('--repeat', type=int, help='send the chords N times')
+        if name == 'type':
+            p.add_argument('--keycodes', action='store_true',
+                           help='real US-layout keys and Shift presses, for remote consoles (noVNC, VM consoles)')
+        if name in ('key', 'type'):
+            p.add_argument('--hold', type=int, metavar='MS', help='key-down time (default 0)')
+            p.add_argument('--delay', type=int, metavar='MS', help='pause after each key (default 15)')
         if name == 'obsidian':
             p.add_argument('--plugin-dir')
         p.add_argument('args', nargs=argparse.REMAINDER)
@@ -1141,9 +1248,12 @@ def main():
             values = ['--scale', str(args.scale)] + values
         if args.command == 'shot' and args.cursor:
             values.insert(0, '--cursor')
-        if args.command == 'key':
-            if args.down: values.insert(0, '--down')
-            if args.up: values.insert(0, '--up')
+        if args.command in ('key', 'type'):
+            options = [o for name in ('hold', 'delay', 'repeat') if getattr(args, name, None) is not None
+                       for o in ('--' + name, str(getattr(args, name)))]
+            options += ['--' + flag for flag in ('down', 'up', 'keycodes') if getattr(args, flag, False)]
+            # '--' keeps text that looks like an option literal.
+            values = options + (['--'] if args.command == 'type' else []) + values
         if args.command == 'obsidian' and args.plugin_dir:
             values = ['--plugin-dir', args.plugin_dir] + values
         if args.command == 'view' and args.control:
@@ -1151,8 +1261,8 @@ def main():
         if args.command == 'view' and args.no_open:
             values.append('--no-open')
         try:
-            if args.command in ('wait-idle', 'compare', 'find-text', 'obsidian-reveal'):
-                {'wait-idle': wait_idle, 'compare': compare, 'find-text': find_text,
+            if args.command in ('wait-idle', 'compare', 'find-text', 'ocr', 'obsidian-reveal'):
+                {'wait-idle': wait_idle, 'compare': compare, 'find-text': find_text, 'ocr': ocr,
                  'obsidian-reveal': obsidian_reveal}[args.command](args)
                 return
             if args.command == 'opened':

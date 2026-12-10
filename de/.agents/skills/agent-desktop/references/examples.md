@@ -31,17 +31,24 @@ stop are never refused. `status --json` shows the holder and its idle time left.
 `Return`, `Escape`, `space`, `plus`, `F1`). For Shift chords it sends the
 shifted keysym, because WayVNC otherwise drops every modifier to reach a
 lowercase keysym. `key --down Shift` / `key --up Shift` can bracket a short
-pointer operation; held input expires after 5 s. `type` uses wtype in the
-private desktop, handles leading spaces and Unicode, and refuses while input
-is held.
+pointer operation; held input expires after 5 s. `key` takes several chords
+(`key Ctrl+a Ctrl+c`, 15 ms apart; `--delay MS`, `--hold MS`, `--repeat N`
+go before the chords). `type` uses wtype in the private desktop, handles
+leading spaces and Unicode, and refuses while input is held. wtype gives each
+character a made-up keycode, so `type` is right for local apps and wrong for
+remote consoles: use `type --keycodes` there (see the remote-console recipe).
+One `key`/`type` call is capped at 60 s, since it holds the desktop until done.
 
 **Clipboard and links.** The clipboard belongs to the private desktop and is
 never bridged to the host's (the user's copies may hold secrets). Apps started
 by `run`/`obsidian` get an `xdg-open` shim that logs to `opened.log` instead of
 opening a browser on the user's real profile; assert on `agent-desk opened`.
 
-**OCR.** `find-text` is for text with no DOM or accessibility tree (canvas
-grids, native dialogs). It returns matches in reading order, ignores accents,
+**OCR.** `ocr [--region X Y W H | --window ID]` prints the text, spacing kept
+(`--psm 4` for columns). Use it to read instructions and terminal output; OCR
+confuses `l`/`1`/`I` and drops punctuation, so check exact strings (commands,
+keys) on a cropped `shot`. `find-text` is for text with no DOM or
+accessibility tree (canvas grids, native dialogs). It returns matches in reading order, ignores accents,
 and retries across a caret blink. The same text can appear twice (a sheet's
 formula bar and its cell): check the target on a screenshot, or use `--all`.
 
@@ -282,7 +289,17 @@ individual commands, not a multi-command `focus → type → save` transaction.
 Concurrent agents can otherwise change each other's focused window inside the
 private desktop.
 
-## Test in a browser (Firefox, Zen)
+## Test in a browser (Firefox, Zen, Chromium)
+
+Chromium needs only flags:
+
+```sh
+pid=$(agent-desk run -- chromium --user-data-dir="$(mktemp -d)" --no-first-run \
+  --no-default-browser-check --ozone-platform=wayland URL)
+agent-desk wait-window chromium-browser --exact  # --app=URL windows: appId chrome-HOST__-Default
+```
+
+Firefox and Zen:
 
 Use a throwaway profile. Its `user.js` skips the welcome screen (Firefox's and
 Zen's) and the session-restore tab that a `kill` otherwise leaves:
@@ -307,6 +324,35 @@ agent-desk find-text 'text on the loaded page' --timeout 20
 `wait-window`. Serve local fixtures with `python3 -m http.server -b 127.0.0.1
 PORT -d DIR` (run it in the background). The browser has no eval channel here:
 assert through the page, `clip get`, or saved files.
+
+## Drive a remote console in a browser (VM labs, noVNC, Guacamole)
+
+The console forwards the physical key (`KeyboardEvent.code`) and real Shift
+presses to the VM, never the character:
+
+```sh
+agent-desk move X Y && agent-desk click left      # a non-interactive spot on the VM screen
+agent-desk type --keycodes -- 'cd ~/ca && ls -la'
+agent-desk key Return
+agent-desk find-text 'expected prompt text' --timeout 300   # long jobs
+agent-desk ocr --region X Y W H                   # read the terminal
+```
+
+- `type --keycodes` sends US-layout keys with a real Shift (15 ms apart,
+  `--delay MS`); a non-ASCII character is refused before any key is sent.
+  For single keys use Shift chords: `key Shift+grave`, not `key asciitilde`.
+- Keys can auto-repeat in the VM when the browser→VM hop stalls between
+  key-down and key-up (`service` → `srrvice`). Keep `--hold` at 0, keep
+  commands short, put long values in shell variables, and check the screen
+  (`ocr --region`) after every command before pressing Return on the next.
+- Clicking the page's own UI (instruction panel, dropdowns) moves keyboard
+  focus out of the console: click back on the VM screen before typing.
+  Modals ("objective complete") swallow keystrokes: look before typing.
+- `wait-idle` never settles on a page with a ticking clock: give it
+  `--region` covering only the console.
+- Passwords typed here go through the same path; `record` captures them.
+  Don't record while typing a credential.
+- Prompts that need Enter many times: `key --repeat 10 Return`.
 
 ## Check which Reach build is actually running
 
@@ -347,6 +393,8 @@ exercise the particular app feature requested by the user.
 | Agent is paused | User owns control; wait for explicit handoff |
 | `focus ID` succeeds but keys go elsewhere | `--real-config` sloppy focus: move the pointer onto the target window |
 | A Shift chord types a bare letter | Old `agent-desk`: it must send the shifted keysym (WayVNC level rewrite) |
+| `type` arrives in a VM as `12345…`, `~` as `` ` `` | Remote console reads keycodes: `type --keycodes`, `key Shift+grave` |
+| `wait-idle` says `screen still changing` | A clock or animation: `--region` around what you wait for |
 | App launched but not on screen | `--real-config` window rule sent it to another desktop; `focus ID` |
 | Private Obsidian `configDir` is `.obsidian` | Stop the desktop now and report it (the launch check should have refused) |
 | `claimed by NAME` | Another agent holds the desktop; wait for it or its idle lapse |

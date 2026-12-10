@@ -97,14 +97,16 @@ Commands:
 | `opened` | Links/`xdg-open` calls apps made (logged by a shim, never opened) |
 | `obsidian-reveal PATH` | Reveal a vault file in the private Obsidian's explorer; print its row's X Y |
 | `kill PID` | End an app `run`/`obsidian` launched (its process group); `close` only asks |
-| `wait-idle [--timeout S] [--quiet S] [--threshold F] [--window ID]` | Until frames stop changing (a caret blink is under the threshold) |
+| `wait-idle [--timeout S] [--quiet S] [--threshold F] [--window ID \| --region X Y W H]` | Until frames stop changing (a caret blink is under the threshold) |
 | `compare A B [--tolerance F] [--level N] [--diff OUT]` | Pixel diff (PIL); exit 1 above tolerance; diff = changes in red |
 | `find-text TEXT [--window ID] [--all]` | OCR (tesseract, `app-text/tesseract`): screen `X Y` of a phrase |
+| `ocr [--window ID \| --region X Y W H] [--psm N]` | OCR: print the text, spacing kept |
 | `move X Y` / `click [left\|middle\|right]` | Absolute pointer and buttons |
 | `scroll up\|down\|left\|right [COUNT]` | Scroll through virtual pointer events |
 | `drag X1 Y1 X2 Y2` | Left-button drag |
 | `type -- TEXT` | Literal multiline/Unicode keyboard input through wtype |
-| `key CHORD` / `key --down KEY` / `key --up KEY` | XKB key names/chords |
+| `type --keycodes [--hold MS] [--delay MS] -- TEXT` | ASCII as US-layout keys with real Shift, for remote consoles that read keycodes |
+| `key [--repeat N] [--hold MS] [--delay MS] CHORD …` / `key --down KEY` / `key --up KEY` | XKB key names/chords, several per call |
 | `release` | Release held agent keys/buttons |
 | `a11y apps` / `a11y tree --depth N` | Read the private accessibility tree |
 | `view [--control] [--no-open]` | Attach viewer or prepare its socket only |

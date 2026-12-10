@@ -38,6 +38,8 @@ brew install whois bind nmap exiftool imagemagick curl
 - [web-and-dns.md](web-and-dns.md) - Google dorking (including TBS image filters), Google Docs/Sheets enumeration, DNS recon (TXT, zone transfers), Wayback Machine, FEC research, Tor relay lookups, GitHub repository analysis, Telegram bot investigation, WHOIS investigation (reverse WHOIS, historical WHOIS, IP/ASN lookup), fake service banner detection via nmap fingerprinting
 - [tools-mcp.md](tools-mcp.md) - Playwright MCP for OSINT: reading JS-rendered pages, screenshots, interactive reverse-image and map/Street View search flows, social media and Wayback snapshots, profile-API mining via `browser_network_requests` (list) + `browser_network_request part="response-body"` (payload)
 
+**Tool directory:** when no technique here fits the data type in hand (a phone number, vehicle plate, business registry, dark-web handle, regional platform, etc.), browse [OSINT Framework](https://osintframework.com/). It is a categorized tree of free OSINT tools and sites, organized by input type. The page is a JS-rendered tree, so open it in a browser or Playwright rather than curl.
+
 ---
 
 ## When to Pivot
