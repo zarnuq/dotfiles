@@ -26,6 +26,36 @@ Singleton {
     property var outputs: ({})
     property int desktops: 9
 
+    // Every managed window ({ id, title, appId, output, desktop, focused,
+    // visible, floating, fullscreen }), in reach's stack (MRU) order — the
+    // taskbar's source. `windowsKnown` is separate because an empty list is a
+    // real answer: it stays false until a reach new enough to send `windows`
+    // does, and the bar keeps its old desktop row and title/app_id display
+    // until then.
+    property var windows: []
+    property bool windowsKnown: false
+
+    /// `name`'s windows grouped by desktop: [{ desktop, windows: [...] }], one
+    /// entry per desktop that has a window there, groups in desktop order and
+    /// windows in creation (`id`) order — MRU order would reshuffle the taskbar
+    /// on every focus change. Desktops with no window on `name` are absent.
+    function groupsOn(name) {
+        var byDesktop = {};
+        var groups = [];
+        root.windows
+            .filter(w => w.output === name)
+            .sort((a, b) => a.id - b.id)
+            .forEach(w => {
+                var g = byDesktop[w.desktop];
+                if (!g) {
+                    g = byDesktop[w.desktop] = { desktop: w.desktop, windows: [] };
+                    groups.push(g);
+                }
+                g.windows.push(w);
+            });
+        return groups.sort((a, b) => a.desktop - b.desktop);
+    }
+
     // Gamma, which reach owns (its gamma.zig) since it replaced wl-gammarelay-rs.
     // It rides this snapshot rather than a bus subscription of our own: brightness
     // only moves inside a keybind, and river guarantees a manage cycle after one,
@@ -120,5 +150,12 @@ Singleton {
         // Assigned, never mutated: QML only notifies on assignment, and every
         // bar's cells are bound to this.
         root.outputs = byName;
+        // After `outputs`, so the taskbar never pairs new windows with the old
+        // current desktop. A fresh array each line (JSON.parse makes one), assigned for
+        // the same reason as above.
+        if (Array.isArray(data.windows)) {
+            root.windows = data.windows;
+            root.windowsKnown = true;
+        }
     }
 }

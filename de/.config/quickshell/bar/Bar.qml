@@ -11,6 +11,10 @@ import ".."   // Theme, Config, Txt, Poll and the root singletons
 //
 //   [desktops] [ title .......... app_id ] [ status ]
 //
+// When reach sends its `windows` list, the desktops and centre are replaced by
+// a task list grouped by desktop (BarTaskbar); the desktop row and title/app_id
+// region described here are the fallback for an older reach.
+//
 // Desktops hide when vacant, and the viewed one takes the `select` scheme.
 // An occupied desktop is indicated by its visible cell. The title region carries the
 // select scheme on the FOCUSED output only — that is the "this monitor is
@@ -87,8 +91,11 @@ Scope {
             //    hide_vacant), so the row is as short as the session is busy.
             //    Occupancy gets no marker of its own — the cell being there at
             //    all already says it, and reach's corner box just added noise.
+            //    Hidden once reach sends `windows`: the taskbar's group labels
+            //    replace it.
             Row {
                 id: desktops
+                visible: !Reach.windowsKnown
                 anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
 
                 Repeater {
@@ -134,9 +141,23 @@ Scope {
                 }
             }
 
-            // 2. Title region: everything between the desktops and the status.
-            //    Drawn last so its background can't paint over either.
+            // 2. Taskbar: everything left of the status, desktop labels
+            //    included (it groups windows by desktop). Only once reach has
+            //    sent its `windows` list; until then (an older reach) the
+            //    desktop row above and the title region below stand in,
+            //    unchanged.
+            BarTaskbar {
+                visible: Reach.windowsKnown
+                anchors { left: parent.left; right: status.left; top: parent.top; bottom: parent.bottom }
+                outputName: bar.modelData.name
+                fontSize: root.fontSize
+                iconSize: root.trayIconSize
+            }
+
+            // 2'. Title region, the pre-taskbar display. Drawn last so its
+            //     background can't paint over either side.
             Rectangle {
+                visible: !Reach.windowsKnown
                 anchors { left: desktops.right; right: status.left; top: parent.top; bottom: parent.bottom }
                 color: bar.isSelected ? Theme.mauve : Theme.base
 
