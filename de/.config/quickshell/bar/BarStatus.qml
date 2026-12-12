@@ -9,6 +9,7 @@ Row {
     required property BarStatusData statusData
     required property int fontSize
     required property int trayIconSize
+    required property string screenName
 
     spacing: 0
     // Keep the first status block separated from the title's app_id, even
@@ -60,7 +61,7 @@ Row {
                 : "AI · " + (AgentDesktopState.status.windows || []).length
             MouseArea {
                 anchors.fill: parent
-                onClicked: AgentDesktopState.panelOpen = !AgentDesktopState.panelOpen
+                onClicked: AgentDesktopState.togglePanel(root.screenName)
             }
         }
     }

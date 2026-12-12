@@ -9,15 +9,15 @@ Scope {
 
     IpcHandler {
         target: "agentdesk"
-        function toggle(): void { AgentDesktopState.panelOpen = !AgentDesktopState.panelOpen; }
+        function toggle(): void { AgentDesktopState.togglePanel(""); }
         function hide(): void { AgentDesktopState.panelOpen = false; }
-        function open(): void { AgentDesktopState.panelOpen = true; }
+        function open(): void { AgentDesktopState.openPanel(""); }
     }
 
     PanelWindow {
         id: panel
         visible: AgentDesktopState.panelOpen
-        screen: Config.pinScreen
+        screen: Config.screen(AgentDesktopState.panelScreen) || Config.pinScreen
         anchors { top: true; right: true }
         margins { top: Config.s(30); right: Config.s(8) }
         implicitWidth: Config.s(380)

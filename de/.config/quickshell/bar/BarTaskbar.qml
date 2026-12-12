@@ -33,6 +33,7 @@ Item {
     readonly property var wm: Reach.forScreen(root.outputName)
     readonly property int current: root.wm ? root.wm.desktop : 0
     readonly property var groups: Reach.groupsOn(root.outputName)
+    readonly property bool isSelected: Reach.selected(root.outputName)
 
     readonly property int spacing: root.s(2)
     readonly property int maxButtonWidth: root.s(240)
@@ -253,6 +254,21 @@ Item {
                                 }
                             }
                         }
+                    }
+                }
+
+                // Current desktop, empty: one button-sized slot, mauve on the
+                // selected output — the old title region's "this monitor" cue,
+                // so landing on an empty monitor/desktop is visible at a glance.
+                Item {
+                    visible: group.active && group.wins.length === 0
+                    width: root.spacing + root.buttonWidth
+                    height: parent.height
+
+                    Rectangle {
+                        anchors { right: parent.right; top: parent.top; bottom: parent.bottom }
+                        width: root.buttonWidth
+                        color: root.isSelected ? Theme.mauve : Theme.base
                     }
                 }
 

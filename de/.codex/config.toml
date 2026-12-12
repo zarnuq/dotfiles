@@ -29,6 +29,16 @@ trust_level = "trusted"
 
 [tui]
 screen_reader_detection_done = true
+status_line = [
+    "model-with-reasoning",
+    "context-used",
+    "five-hour-limit",
+    "weekly-limit",
+    "estimated-thread-cost",
+    "current-dir",
+    "git-branch",
+]
+status_line_use_colors = true
 
 [tui.model_availability_nux]
 gpt-6-astra = 3

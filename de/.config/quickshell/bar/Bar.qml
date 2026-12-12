@@ -133,6 +133,7 @@ Scope {
                 statusData: sharedStatus
                 fontSize: root.fontSize
                 trayIconSize: root.trayIconSize
+                screenName: bar.modelData.name
                 anchors {
                     right: parent.right
                     top: parent.top

@@ -8,6 +8,26 @@ Singleton {
     id: root
 
     property bool panelOpen: false
+    // Output name the panel opens on. Latched at open so it doesn't chase the
+    // pointer while the panel is up.
+    property string panelScreen: ""
+
+    /// Open on `name`, or on the selected (focused) output when it's "".
+    function openPanel(name): void {
+        if (!name) {
+            var all = Quickshell.screens;
+            for (var i = 0; i < all.length; i++)
+                if (Reach.selected(all[i].name)) { name = all[i].name; break; }
+        }
+        root.panelScreen = name || "";
+        root.panelOpen = true;
+    }
+
+    function togglePanel(name): void {
+        if (root.panelOpen) root.panelOpen = false;
+        else root.openPanel(name);
+    }
+
     readonly property var stopped: ({ running: false, paused: false, manual: false, windows: [] })
     property var status: root.stopped
     property string error: ""

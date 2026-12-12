@@ -266,6 +266,84 @@ def leading_options(args, flags=(), values=()):
     return opts, args[1:] if args[:1] == ['--'] else args
 
 
+VIEWER_TITLE = b'Agent desktop - TigerVNC'
+
+
+def host_has_viewer():
+    """Does the host Reach manage the viewer window? Reads one state snapshot."""
+    path = Path(os.environ.get('XDG_RUNTIME_DIR', '')) / 'reach.sock'
+    try:
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as sock:
+            sock.settimeout(2)
+            sock.connect(str(path))
+            state = receive_line(sock)
+    except OSError:
+        return True  # no host Reach to ask: nothing to repair
+    if not isinstance(state, dict):
+        return True
+    return any(w.get('title', '').encode() == VIEWER_TITLE for w in state.get('windows', []))
+
+
+def remap_viewer():
+    """Unmap and remap the viewer's X window. Returns False when it isn't there yet."""
+    x11 = ctypes.CDLL(ctypes.util.find_library('X11') or 'libX11.so.6')
+    x11.XOpenDisplay.restype = ctypes.c_void_p
+    x11.XOpenDisplay.argtypes = (ctypes.c_char_p,)
+    x11.XDefaultRootWindow.restype = ctypes.c_ulong
+    x11.XDefaultRootWindow.argtypes = (ctypes.c_void_p,)
+    x11.XQueryTree.argtypes = (ctypes.c_void_p, ctypes.c_ulong, ctypes.POINTER(ctypes.c_ulong),
+                               ctypes.POINTER(ctypes.c_ulong), ctypes.POINTER(ctypes.POINTER(ctypes.c_ulong)),
+                               ctypes.POINTER(ctypes.c_uint))
+    x11.XFetchName.argtypes = (ctypes.c_void_p, ctypes.c_ulong, ctypes.POINTER(ctypes.c_char_p))
+    for name in ('XUnmapWindow', 'XMapWindow'):
+        getattr(x11, name).argtypes = (ctypes.c_void_p, ctypes.c_ulong)
+    x11.XSync.argtypes = (ctypes.c_void_p, ctypes.c_int)
+    x11.XFree.argtypes = (ctypes.c_void_p,)
+    x11.XCloseDisplay.argtypes = (ctypes.c_void_p,)
+    display = x11.XOpenDisplay(os.environ.get('DISPLAY', '').encode() or None)
+    if not display:
+        raise RuntimeError('cannot open the host X display for the viewer')
+    try:
+        root, parent = ctypes.c_ulong(), ctypes.c_ulong()
+        children, count = ctypes.POINTER(ctypes.c_ulong)(), ctypes.c_uint()
+        x11.XQueryTree(display, x11.XDefaultRootWindow(display), ctypes.byref(root),
+                       ctypes.byref(parent), ctypes.byref(children), ctypes.byref(count))
+        found = []
+        for i in range(count.value):
+            name = ctypes.c_char_p()
+            if x11.XFetchName(display, children[i], ctypes.byref(name)) and name.value == VIEWER_TITLE:
+                found.append(children[i])
+            if name.value is not None:
+                x11.XFree(name)
+        if children:
+            x11.XFree(children)
+        for window in found:
+            x11.XUnmapWindow(display, window)
+        x11.XSync(display, 0)
+        time.sleep(.3)
+        for window in found:
+            x11.XMapWindow(display, window)
+        x11.XSync(display, 0)
+        return bool(found)
+    finally:
+        x11.XCloseDisplay(display)
+
+
+def ensure_viewer_shown(timeout=6):
+    # zq: river's Xwayland sometimes drops TigerVNC's first map: the X window is
+    # mapped but the host Reach never gets it, so View shows nothing. A remap
+    # gets it through. Upgrade path: fix the lost map in river's XWM.
+    deadline = time.monotonic() + timeout
+    settle = time.monotonic() + 1.5
+    while time.monotonic() < deadline:
+        if host_has_viewer():
+            return
+        if time.monotonic() > settle and remap_viewer():
+            settle = time.monotonic() + 1
+        time.sleep(.2)
+    raise RuntimeError('viewer started but the host desktop never showed its window')
+
+
 def reach_request(env, command):
     with socket.socket(socket.AF_UNIX, socket.SOCK_SEQPACKET) as sock:
         sock.settimeout(5)
@@ -430,8 +508,11 @@ class Desktop:
         ctl = self.root / f'{name}.ctl'
         for endpoint in (path, ctl):
             endpoint.unlink(missing_ok=True)
+        # The viewer gets 60 fps; wayvnc encodes only damaged frames over a local
+        # socket, so an idle desktop costs nothing. The input server streams no frames.
+        fps = '60' if name == 'view' else '15'
         args = [self.wayvnc, '-r', '-C', str(self.root / 'wayvnc.conf'), '-S', str(ctl),
-                '-R', '-f', '15', '-o', 'HEADLESS-1', '-n', 'Agent desktop']
+                '-R', '-f', fps, '-o', 'HEADLESS-1', '-n', 'Agent desktop']
         if readonly:
             args.append('-d')
         args.extend(['-u', str(path)])
@@ -1282,6 +1363,8 @@ def main():
                         raise RuntimeError(f'no window matching {args.text!r} within {args.timeout:g} s')
                     time.sleep(.2)
             result = request(args.command, values)
+            if args.command == 'view' and not args.no_open:
+                ensure_viewer_shown()
         except (FileNotFoundError, ConnectionRefusedError):
             if args.command in ('status', 'stop'):
                 result = dict(ok=True, running=False, paused=False, manual=False, windows=[])
