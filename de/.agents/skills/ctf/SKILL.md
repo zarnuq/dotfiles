@@ -8,6 +8,7 @@ description: Router to the jeopardy CTF skill library in ~/.agents/ctf (12 playb
 The library skills are not registered, so they cost nothing until needed.
 Open one by reading `~/.agents/ctf/<name>/SKILL.md`, then follow its links to the reference files next to it.
 When one of them says "invoke" or "use" another skill, read that skill's `SKILL.md` the same way.
+Answers follow the `zq-security` format.
 
 The scope rules in the global instructions (AGENTS.md) apply to any remote challenge service.
 

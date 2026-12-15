@@ -3,6 +3,10 @@
     "CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY": "1"
   },
   "permissions": {
+    "allow": [
+      "Bash(npx -y skills@1.11.0 find *)",
+      "Bash(searx *)"
+    ],
     "ask": [
       "Bash(doas *)",
       "Bash(sudo *)",
@@ -18,12 +22,39 @@
       "Bash(git restore *)",
       "Bash(git checkout *)",
       "Bash(git clean *)",
+      "Bash(git stash)",
+      "Bash(git stash *)",
+      "Bash(git switch *)",
+      "Bash(git branch -d *)",
+      "Bash(git branch -D *)",
+      "Bash(git branch -m *)",
+      "Bash(git branch -M *)",
+      "Bash(git branch -c *)",
+      "Bash(git branch -C *)",
+      "Bash(git branch -f *)",
+      "Bash(git tag *)",
+      "Bash(git revert *)",
+      "Bash(git cherry-pick *)",
+      "Bash(git rm *)",
+      "Bash(git mv *)",
+      "Bash(git apply *)",
+      "Bash(git am *)",
+      "Bash(git config *)",
+      "Bash(git worktree *)",
+      "Bash(git update-ref *)",
+      "Bash(git -C *)",
+      "Bash(gac *)",
+      "Bash(gp)",
+      "Bash(gp *)",
+      "Bash(gl)",
+      "Bash(gl *)",
       "Bash(nmcli con mod *)",
       "Bash(nmcli connection modify *)"
     ],
     "defaultMode": "auto"
   },
   "model": "opus",
+  "claudeMdExcludes": ["/home/miles/dotfiles/de/.claude/CLAUDE.md"],
   "skillOverrides": {
     "anthropic-skills:resume-ats-optimizer": "off",
     "anthropic-skills:computer-use": "off",
@@ -108,9 +139,14 @@
   "inputNeededNotifEnabled": false,
   "agentPushNotifEnabled": false,
   "autoMode": {
+    "allow": [
+      "$defaults",
+      "zq-skill-scout running `npx -y skills@1.11.0 find <query>`: a pinned, read-only registry search that a PreToolUse hook (zq-hook scout-bash) restricts to exactly this form",
+      "zq-researcher running `searx <query>`: a read-only search against the user's own SearXNG at search.zarz.org, restricted by a PreToolUse hook (zq-hook searx-bash)"
+    ],
     "soft_deny": [
       "$defaults",
-      "Require session consent for Git writes except a temporary switch to an existing local branch for inspection in a clean, idle worktree and the return to the original checkout. Read-only Git commands are preapproved.",
+      "Require session consent for every Git write, including stash, branch switches and checkouts for inspection. Read-only Git commands are preapproved.",
       "Bash(rm -rf:*) on /home/miles/dotfiles — irreversible local destruction of personal config history not already covered by defaults",
       "Bash(stow -D:*) outside de/ (unstow operations touching paths beyond this repo's managed directories)"
     ],

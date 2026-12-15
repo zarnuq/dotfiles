@@ -4,6 +4,8 @@
 prompt    UserPromptSubmit: suggest a fresh session when the user explicitly
           starts a new task in a large context.
 subagent  SubagentStart: brief read-only workers that skip CLAUDE.md.
+scout-bash  PreToolUse for zq-skill-scout: allow only the pinned `skills find`.
+searx-bash  PreToolUse for zq-researcher: allow only `searx <query> [flags]`.
 """
 import json
 import os
@@ -18,6 +20,9 @@ AGENTS = Path.home() / ".agents/AGENTS.md"
 # zq: fixed threshold; the model can't see its own context size, so the hook
 # reads it from the transcript's last usage block. Tune here if it nags early.
 BIG_CONTEXT = 150_000
+# zq: pinned so a new npm release can't run unreviewed; bump after reading its diff.
+SKILLS_CLI = "skills@1.11.0"
+SCOUT_CMD = re.compile(r"npx -y " + re.escape(SKILLS_CLI) + r" find [A-Za-z0-9 ._+#/-]{1,80}")
 TAIL_BYTES = 2_000_000
 
 
@@ -57,7 +62,33 @@ def emit(event, context):
                                              "additionalContext": context}}))
 
 
+SEARX_CMD = re.compile(r"searx [^;&|`$()<>\\\n]{1,200}")
+
+
+def searx_bash_ok(command):
+    return SEARX_CMD.fullmatch(command.strip()) is not None
+
+
+def scout_bash_ok(command):
+    return SCOUT_CMD.fullmatch(command.strip()) is not None
+
+
 def main(mode):
+    # Security gate first: ZQ_HOOK_OFF must not open it.
+    if mode in ("scout-bash", "searx-bash"):
+        try:
+            command = json.load(sys.stdin).get("tool_input", {}).get("command", "")
+        except (ValueError, AttributeError):
+            command = ""
+        if mode == "scout-bash" and not scout_bash_ok(command):
+            print(f"Blocked: zq-skill-scout may only run `npx -y {SKILLS_CLI} find <query>` "
+                  "(letters, digits, space, ._+#/- only).", file=sys.stderr)
+            sys.exit(2)
+        if mode == "searx-bash" and not searx_bash_ok(command):
+            print("Blocked: zq-researcher may only run `searx <query> [-n N] [-c category] "
+                  "[-t day|week|month|year]`, with no shell operators.", file=sys.stderr)
+            sys.exit(2)
+        return
     # A/B runs in zq-skill/scripts/suite.sh set this to measure Claude without zq.
     if os.environ.get("ZQ_HOOK_OFF") and mode != "selftest":
         return
@@ -118,6 +149,16 @@ def selftest():
     assert starts_new_task("New topic: tune the mixer")
     assert starts_new_task("Switching tasks. Check my configs")
     assert not any(starts_new_task(p) for p in ("again", "next", "still broken", "new task failed"))
+    assert scout_bash_ok(f"npx -y {SKILLS_CLI} find zig build")
+    assert scout_bash_ok(f"npx -y {SKILLS_CLI} find c++ ")
+    assert not any(scout_bash_ok(c) for c in (
+        "npx -y skills find zig", f"npx -y {SKILLS_CLI} find zig; id",
+        f"npx -y {SKILLS_CLI} find $(id)", f"npx -y {SKILLS_CLI} find a && b",
+        f"npx -y {SKILLS_CLI} add x/y@z", f"npx -y {SKILLS_CLI} find a\nid", "id"))
+    assert searx_bash_ok('searx "deep modules" -n 5 -c it -t year')
+    assert not any(searx_bash_ok(c) for c in (
+        "searx q; id", "searx $(id)", "searx q | sh", "searx `id`", "searx q > f",
+        "searx q\nid", "curl x", "searx", "searx q && id"))
     print("zq-hook selftest: ok")
 
 

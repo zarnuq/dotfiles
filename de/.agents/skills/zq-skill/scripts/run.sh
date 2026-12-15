@@ -1,6 +1,6 @@
 #!/bin/sh
 # run.sh <fixture-dir> "<prompt>": one headless Claude session inside the fixture,
-# stream-json saved to <fixture-dir>.jsonl. FLAGS=--safe-mode for the baseline.
+# stream-json saved to <fixture-dir>.jsonl. FLAGS holds extra claude flags.
 # The run edits the fixture, so copy a fresh one per run.
 set -e
 dir=$(realpath "$1")

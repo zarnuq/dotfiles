@@ -1,0 +1,38 @@
+#!/usr/bin/env python3
+"""searx <query> [-n N] [-c category] [-t time_range]: query the SearXNG
+instance at search.zarz.org (JSON API) and print rank, title, URL, snippet."""
+import argparse
+import json
+import sys
+import urllib.parse
+import urllib.request
+
+BASE = "https://search.zarz.org/search"
+
+ap = argparse.ArgumentParser(prog="searx")
+ap.add_argument("query", nargs="+")
+ap.add_argument("-n", type=int, default=10, help="results to print (default 10)")
+ap.add_argument("-c", default="general", help="category: general, it, science, news ...")
+ap.add_argument("-t", default="", choices=["", "day", "week", "month", "year"],
+                help="time range")
+a = ap.parse_args()
+params = {"q": " ".join(a.query), "format": "json", "categories": a.c}
+if a.t:
+    params["time_range"] = a.t
+req = urllib.request.Request(f"{BASE}?{urllib.parse.urlencode(params)}",
+                             headers={"User-Agent": "searx-cli"})
+try:
+    with urllib.request.urlopen(req, timeout=20) as r:
+        data = json.load(r)
+except Exception as e:  # network, HTTP or JSON error: say so and fail
+    sys.exit(f"searx: {e}")
+results = data.get("results", [])
+if not results:
+    print("No results.")
+for i, r in enumerate(results[: a.n], 1):
+    snippet = " ".join((r.get("content") or "").split())[:300]
+    date = r.get("publishedDate") or ""
+    print(f"{i}. {r.get('title', '').strip()}{'  [' + date[:10] + ']' if date else ''}")
+    print(f"   {r.get('url', '')}")
+    if snippet:
+        print(f"   {snippet}")

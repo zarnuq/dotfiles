@@ -1,11 +1,13 @@
 ---
 name: zq-commit
-description: Use when asked to write a commit message, or for /zq-commit. Writes the message only.
+description: Use whenever a commit message is needed, including for a commit the user approved, or for /zq-commit. Writes the message only.
 ---
 
 # zq commit
 
 Write the message only: no staging, committing or amending.
+
+Write from what will actually be committed: `git diff --cached`, or `git diff` plus `git status -s` if nothing is staged. List untracked files a `git add .` (the `gac` alias) would sweep in, so the user can drop them first.
 
 ## Subject
 

@@ -15,9 +15,12 @@ Output, one row per hit:
 ```
 Defs:
 - path/to/file.py:41 `parse_config` - reads config.zon
+- path/to/legacy.py:17 `parse_config` - old format
+- tests/conftest.py:9 `parse_config` - test stub
 Callers:
-- src/main.py:88, src/reload.py:12
-2 defs, 3 callers.
+- src/main.py:88
+- src/reload.py:12
+3 defs, 2 callers.
 ```
 
 - Group under a one-word header (`Defs:`, `Refs:`, `Callers:`, `Tests:`, `Imports:`) once there are 3 or more rows.

@@ -1,11 +1,15 @@
 ---
 name: zq-tdd
-description: Use when building a feature or fixing a bug where behaviour can be pinned by a test first, or when asked for TDD or test-first work.
+description: Use when asked for TDD or test-first work, or when the repo has a test runner and the change adds new behaviour. For bugs, zq-debug runs first.
 ---
 
 # zq tdd
 
 Test first, watch it fail, write the least code that passes, then tidy.
+
+## Seams first
+
+Before the first test, name the seams you'll test at (a public function, a CLI call, an HTTP route), one line each on what it catches and what it misses. Test only there. Agree them with the user when the choice isn't obvious.
 
 ## The loop
 
@@ -16,7 +20,9 @@ Test first, watch it fail, write the least code that passes, then tidy.
 5. **Refactor** with the tests green. No new behaviour in this step.
 6. Repeat for the next behaviour.
 
-Code written before its test: delete it and redo it from the test, rather than keeping it as "reference".
+Slice vertically: each loop takes one behaviour through every layer it touches. Writing all the tests first, then all the code (horizontal slicing), is the failure this loop exists to stop.
+
+Code you wrote this session before its test: delete it and redo it from the test, rather than keeping it as "reference".
 
 ## Good tests
 
@@ -28,6 +34,6 @@ Code written before its test: delete it and redo it from the test, rather than k
 
 ## Fitting the repo
 
-Use the repo's test runner. No runner and the logic is small: one assert-based self-check file is enough, per the zq core. Don't add a framework for one test.
+Use the repo's test runner. No runner: verify through the entry point and offer an assert script; write one only on request. Don't add a framework for one test.
 
 Bug fix: the first test reproduces the bug. Then follow `zq-debug`'s fix step.

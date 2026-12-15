@@ -1,6 +1,6 @@
 ---
 name: zq-critic
-description: Adversarial second review for high-stakes changes (security, data integrity, concurrency, session or money paths) or when asked for a harsh, "super-critic" or red-team review. Pass the diff or changed paths and the requirements, without session history. Costlier than zq-reviewer; not for routine diffs.
+description: Adversarial second review for high-stakes changes (security, data integrity, concurrency, session or money paths) or when asked for a harsh, "super-critic" or red-team review of a diff. Not for design or document audits without a diff. Pass the diff or changed paths and the requirements, without session history. Costlier than zq-reviewer; not for routine diffs.
 model: opus
 effort: high
 tools: Read, Grep, Glob, Bash

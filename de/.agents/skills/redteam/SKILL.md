@@ -5,35 +5,31 @@ description: Router to the pentest and red-team skill library in ~/.agents/redte
 
 # Red-team and pentest library router
 
-The library skills are not registered, so they cost nothing until needed.
-Open one by reading `~/.agents/redteam/<name>/SKILL.md`, then follow its links to the reference files next to it.
-When one of them says "invoke" or "use" another skill, read that skill's `SKILL.md` the same way.
+The library skills are not registered, so they cost nothing until needed. They are grouped by category, like the ctf library:
+read `~/.agents/redteam/<category>/SKILL.md` (the category router), then the one playbook it points to, `~/.agents/redteam/<category>/<name>/SKILL.md`, and follow its links.
+When a playbook names another one, find it with `ls -d ~/.agents/redteam/*/<name>`.
 
 **Scope comes first.** The scope is exactly what the global instructions (AGENTS.md) and the user's statement this session allow: HTB has a standing scope, client engagements have none. Those rules override the library skills. In particular, `redteam-mindset` tells the operator not to stop or ask mid-engagement and to treat unclear assets as in scope. Do neither: anything not explicitly in scope is out of scope until the user confirms it.
 
-## Start here
+Answers follow the `zq-security` format.
 
-- `hack`: router and operating doctrine for HTB boxes and pentest targets (yaklang/hack-skills). Its `RED_TEAM.md`, `TEST_MATRIX.md` and `EVIDENCE_REPORT.md` sit next to its `SKILL.md`.
-- `ethical-hacking-methodology`: the pentest lifecycle, from recon and scanning through exploitation to reporting.
-- `redteam-mindset`: red team versus WAPT/bug bounty: covering the whole surface, not retracting findings too early, minimal data extraction.
-- `redteam-report-template`: the client deliverable format (Subject / Observations / Description / Impact / Recommendation / PoC), as Markdown and DOCX.
+## Categories
 
-## Topics
+Start with `core` on a new target: `hack` (router and operating doctrine), `ethical-hacking-methodology`, `redteam-mindset`, `redteam-report-template`.
 
-Read the one topic file the current step needs; it lists each skill with its description.
+- `core`: entry points, methodology, mindset, the client report format.
+- `recon`: recon, scanning, Shodan, exposed services, network protocols, Metasploit.
+- `web-injection`: SQLi/sqlmap, NoSQL, command injection, SSTI, deserialization, XXE, LFI, upload, SSRF, WAF bypass, prototype pollution.
+- `web-auth`: auth bypass, sessions, APIs, JWT/OAuth/SAML, IDOR/BOLA, GraphQL, business logic, races.
+- `web-client`: Burp, XSS, CSRF, CORS, CSP, smuggling, host header, cache deception, subdomain takeover.
+- `windows-ad`: AD (Kerberos, ACLs, AD CS), NTLM relay, Windows privesc, lateral movement, AV evasion.
+- `linux-post`: Linux privesc, lateral movement, container/k8s/sandbox escape, shells, tunneling.
+- `pwn-reverse`: ROP, heap, format strings, kernel, V8, anti-debug, obfuscation, custom VMs, symbolic execution.
+- `crypto`: RSA, lattices, symmetric and classical ciphers, hash attacks, hashcat, John.
+- `forensics`: Volatility, PCAP/Wireshark, steganography.
+- `mobile-other`: Android, iOS, SSL pinning, macOS, smart contracts/DeFi, AI/ML and LLM prompt injection.
 
-- [recon.md](recon.md): recon, scanning, Shodan, exposed services, network protocols, Metasploit.
-- [web-injection.md](web-injection.md): SQLi/sqlmap, NoSQL, command injection, SSTI, deserialization, XXE, LFI, upload, SSRF, WAF bypass.
-- [web-auth.md](web-auth.md): auth bypass, sessions, APIs, JWT/OAuth/SAML, IDOR/BOLA, GraphQL, business logic, races.
-- [web-client.md](web-client.md): Burp, XSS, CSRF, CORS, CSP, smuggling, host header, cache deception, subdomain takeover.
-- [windows-ad.md](windows-ad.md): AD (Kerberos, ACLs, AD CS), NTLM relay, Windows privesc, lateral movement, AV evasion.
-- [linux-post.md](linux-post.md): Linux privesc, lateral movement, container/k8s/sandbox escape, shells, tunneling.
-- [pwn-reverse.md](pwn-reverse.md): ROP, heap, format strings, kernel, V8, anti-debug, obfuscation, custom VMs, symbolic execution.
-- [crypto.md](crypto.md): RSA, lattices, symmetric and classical ciphers, hash attacks, hashcat, John.
-- [forensics.md](forensics.md): Volatility, PCAP/Wireshark, steganography.
-- [other.md](other.md): Android, iOS, SSL pinning, macOS, smart contracts/DeFi, AI/ML and LLM prompt injection.
-
-A new library skill needs a line in the matching topic file.
+A new playbook goes in its category dir and gets a line in that category's `SKILL.md`.
 
 ## Local references and wordlists
 
