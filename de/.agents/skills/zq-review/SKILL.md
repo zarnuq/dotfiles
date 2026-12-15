@@ -49,6 +49,8 @@ Reviews only: it applies nothing unless asked.
 
 For multi-file work you made yourself in this session, use a fresh reviewer: the `zq-reviewer` subagent (or `general-purpose` where it doesn't exist) given only the diff (or the changed paths and line ranges) and the requirements, never the session history, so it judges the work rather than your reasoning.
 
+When the change touches security, data integrity, concurrency, sessions or money, or when the user asks for a harsh or adversarial review, also run `zq-critic` with the same brief. It tries to break the change and backs each finding with a repro it ran. Don't use it on routine diffs: it runs on Opus at high effort.
+
 ## Whole tree
 
 **Audit** ("what can I delete"): run the complexity pass over the whole tree, report only, same line format and `net:` line. Before a `delete:`, `rg` the symbol across the tree, tests, fixtures and string or dynamic references (`getattr`, config keys); found anywhere means not dead. Nothing to cut: `Lean already. Ship.` Correctness, security and performance are out of scope: note any you trip over in one line and suggest a review pass.

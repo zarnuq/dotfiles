@@ -42,3 +42,15 @@ de/.config/reach/nightlight.zon
 # and de/.vibe/skills folder symlinks into de/.agents/skills/.
 de/.agents/skills/synced/
 .claude/settings.local.json
+
+# kiro-cli runtime state: sessions, logs, auth identities, locks. Only
+# settings/cli.json is real config; the rest of settings/ is survey/feed state.
+de/.kiro/identities/
+de/.kiro/logs/
+de/.kiro/session-index/
+de/.kiro/session-leases/
+de/.kiro/session-relationships/
+de/.kiro/sessions/
+de/.kiro/powers/
+de/.kiro/settings/*
+!de/.kiro/settings/cli.json

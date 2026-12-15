@@ -363,6 +363,7 @@ class Desktop:
         self.real_config = real_config
         self.claim = None  # dict(name, token, ttl, last)
         self.clip_proc = self.recorder = None
+        self.clip_bridge = []  # host <-> private text clipboard sync, only under manual control
         self.apps = []  # processes started by run/obsidian: the only ones `kill` may end
         self.root, self.reach = root, str(Path(reach).resolve())
         self.width, self.height = width, height
@@ -385,6 +386,30 @@ class Desktop:
             log.close()
         self.children.append(proc)
         return proc
+
+    def set_clip_bridge(self, on):
+        """Sync text between the host clipboard and the private one while Miles has control.
+        Direct Wayland-to-Wayland: the VNC clipboard depends on the host's Xwayland bridge,
+        which doesn't serve the selection here."""
+        if not on:
+            for proc in self.clip_bridge:
+                self.terminate(proc)
+            self.clip_bridge = []
+            return
+        if any(p.poll() is None for p in self.clip_bridge):
+            return
+        # wl-paste --watch runs this per change with the new text on stdin; copy it to the other
+        # side only if it differs, so the reverse watcher's echo stops there.
+        sync = ('new=$(cat; printf x); '
+                'cur=$(WAYLAND_DISPLAY="$DST_WD" XDG_RUNTIME_DIR="$DST_RT" wl-paste -n --type text 2>/dev/null; printf x); '
+                '[ "$new" = "$cur" ] && exit 0; '
+                'printf %s "${new%x}" | WAYLAND_DISPLAY="$DST_WD" XDG_RUNTIME_DIR="$DST_RT" wl-copy --type text/plain')
+        host, private = dict(os.environ), dict(self.env)
+        for name, src, dst, delay in (('clip-in', host, private, '0'), ('clip-out', private, host, '1')):
+            env = dict(src, DST_WD=dst['WAYLAND_DISPLAY'], DST_RT=dst['XDG_RUNTIME_DIR'])
+            # The outbound watcher starts a second later, so its first event sees the synced value.
+            self.clip_bridge.append(self.spawn(
+                ['sh', '-c', f'sleep {delay}; exec wl-paste --type text --watch sh -c \'{sync}\''], env, name))
 
     @staticmethod
     def terminate(proc):
@@ -656,7 +681,8 @@ class Desktop:
             return dict(ok=True)
         if not self.healthy():
             raise RuntimeError('agent desktop is unhealthy; stop and start it again')
-        if command in MUTATIONS and self.paused:
+        # Under manual control Miles uses clip himself to paste into the desktop.
+        if command in MUTATIONS and self.paused and not (command == 'clip' and self.manual):
             raise RuntimeError('agent input is paused; resume explicitly before acting')
         if command in ('pause', 'resume'):
             self.rfb.release()
@@ -666,6 +692,7 @@ class Desktop:
                 self.terminate(self.viewer_server)
                 self.viewer_server = self.start_vnc('view', True)
                 self.manual = False
+                self.set_clip_bridge(False)
             return dict(ok=True, paused=self.paused)
         if command == 'view':
             no_open = '--no-open' in args
@@ -678,9 +705,11 @@ class Desktop:
                 self.terminate(self.viewer_server)
                 self.viewer_server = self.start_vnc('view', not control)
                 self.manual = control
+            self.set_clip_bridge(self.manual)
             if not no_open and (self.viewer is None or self.viewer.poll() is not None):
                 # Viewer launches on the host, using the supervisor's original
                 # environment, never the private compositor's environment.
+                # VNC clipboard stays off: set_clip_bridge syncs text directly under manual control.
                 args = ['vncviewer', '-Shared=1', '-AcceptClipboard=0', '-SendClipboard=0',
                         '-SetPrimary=0', '-SendPrimary=0', '-RemoteResize=0',
                         '-AlertOnFatalError=0', '-ReconnectOnError=0', '-ViewOnly=' + ('0' if control else '1'),
