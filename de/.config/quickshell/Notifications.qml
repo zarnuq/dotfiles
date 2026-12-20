@@ -72,6 +72,7 @@ Picker {
                 label: rowItem.isHeader ? ""
                        : rowItem.dnd ? "Do not disturb"
                        : rowItem.n ? rowItem.n.app + "  ·  " + rowItem.n.summary
+                                     + (rowItem.n.count > 1 ? "  ×" + rowItem.n.count : "")
                        : "no notifications"
                 labelColor: rowItem.modelData.kind === "none" ? Theme.subtext0
                             : rowItem.sel ? Theme.rowSelectFg : Theme.text

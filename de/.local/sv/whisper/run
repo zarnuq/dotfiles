@@ -1,0 +1,27 @@
+#!/bin/sh
+# whisper.cpp's HTTP server for quickshell's Dictate (Super+y). Kept resident so
+# a dictation costs only inference, not the 1-2 s model load whisper-cli pays
+# on every run. Loopback only: anything that can reach the port can make it
+# transcribe.
+#
+# The model is per machine and lives outside the repo: model.bin is a symlink
+# to the ggml file that machine runs (large-v3-turbo-q5_0 on the desktop's
+# 3070; the laptop's iGPU picks by whisper-bench). WHISPER_MODEL overrides.
+exec 2>&1
+model="${WHISPER_MODEL:-$HOME/.local/share/whisper/model.bin}"
+if ! command -v whisper-server >/dev/null || [ ! -e "$model" ]; then
+	# Not installed or no model yet: say so once a minute instead of letting
+	# runsv respawn this every second.
+	echo "whisper: need whisper-server on PATH and a model at $model"
+	sleep 60
+	exit 1
+fi
+
+# whisper makes words up when it hears none: silence comes back as "Thank you."
+# (subtitle training data). Silero VAD drops non-speech before decoding, so a
+# silent take is empty instead. vad.bin is a per-machine symlink like
+# model.bin; without it the server still runs, just without the guard.
+vad="${WHISPER_VAD:-$HOME/.local/share/whisper/vad.bin}"
+set --
+[ -e "$vad" ] && set -- --vad --vad-model "$vad"
+exec whisper-server -m "$model" --host 127.0.0.1 --port 8178 --suppress-nst "$@"

@@ -1,5 +1,4 @@
 pragma ComponentBehavior: Bound
-import Quickshell.Services.Mpris
 import QtQuick
 import ".."
 
@@ -14,13 +13,7 @@ FocusScope {
     signal closeRequested()
 
     // Reuse the bridge's cached artwork instead of another MPD albumart request.
-    property string art: {
-        var players = Mpris.players ? Mpris.players.values : [];
-        for (var i = 0; i < players.length; i++)
-            if ((players[i].dbusName || "").toLowerCase().indexOf("mpd") >= 0)
-                return players[i].trackArtUrl || "";
-        return "";
-    }
+    property string art: MpdPlayer.player ? (MpdPlayer.player.trackArtUrl || "") : ""
 
     function reset(): void {
         state.reset();

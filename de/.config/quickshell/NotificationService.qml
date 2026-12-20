@@ -10,9 +10,17 @@ import QtQuick
 Singleton {
     id: root
     property bool paused: false        // do-not-disturb
-    property var history: []           // [{ app, summary, body, time }], newest first, max 20
+    property var history: []           // [{ app, summary, body, time, count }], newest first, max 20
 
     readonly property var live: server.trackedNotifications
+
+    // Repeats collapse. A notification identical (app, summary, body) to one
+    // still on screen replaces it and inherits its count, so a spammy sender
+    // shows one card reading "3×" instead of a stack of copies. counts is
+    // keyed by notification id; reassigned whole so bindings see the change.
+    property var counts: ({})
+    function countOf(n) { return (n && root.counts[n.id]) || 1; }
+    function keyOf(n) { return (n.appName || "") + "\u001f" + (n.summary || "") + "\u001f" + (n.body || ""); }
 
     NotificationServer {
         id: server
@@ -23,14 +31,41 @@ Singleton {
         bodyMarkupSupported: true
 
         onNotification: (notif) => {
-            // History regardless of DND (mako's invisible=1 still logged).
-            var h = root.history.slice(0, 19);
-            h.unshift({ app: notif.appName || "Unknown", summary: notif.summary || "No summary",
-                       body: notif.body || "", time: Date.now() });
+            var key = root.keyOf(notif);
+
+            // History regardless of DND (mako's invisible=1 still logged). A
+            // repeat of the newest row bumps that row instead of adding one.
+            var h = root.history.slice();
+            if (h.length && h[0].key === key) {
+                h[0] = Object.assign({}, h[0], { count: h[0].count + 1, time: Date.now() });
+            } else {
+                h.unshift({ app: notif.appName || "Unknown", summary: notif.summary || "No summary",
+                            body: notif.body || "", time: Date.now(), count: 1, key: key });
+                h = h.slice(0, 20);
+            }
             root.history = h;
 
             // DND suppresses the popup; otherwise keep it on-screen.
-            if (!root.paused) notif.tracked = true;
+            if (root.paused) return;
+            var c = Object.assign({}, root.counts);
+            var n = 1;
+            var v = server.trackedNotifications.values.slice();
+            for (var i = 0; i < v.length; i++) {
+                if (root.keyOf(v[i]) !== key) continue;
+                n += root.countOf(v[i]);
+                delete c[v[i].id];
+                v[i].expire();
+            }
+            if (n > 1) c[notif.id] = n;
+            root.counts = c;
+            notif.tracked = true;
+            // Drop the count once the card goes, or ids would pile up all session.
+            notif.closed.connect(() => {
+                if (!(notif.id in root.counts)) return;
+                var d = Object.assign({}, root.counts);
+                delete d[notif.id];
+                root.counts = d;
+            });
         }
     }
 
@@ -49,5 +84,6 @@ Singleton {
         var v = server.trackedNotifications.values;
         for (var i = v.length - 1; i >= 0; i--) v[i].dismiss();
         root.history = [];
+        root.counts = {};
     }
 }

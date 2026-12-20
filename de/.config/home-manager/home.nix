@@ -19,9 +19,11 @@
     # wiped, leaving `nix: command not found`. Declaring it here makes
     # home-manager-path provide the CLI, so it survives switches.
     nix
+    # node ships npm + npx (Doc Works builds and tests with it). Pinned to the
+    # major so a channel bump doesn't move the runtime under a project.
+    nodejs_24
     kubectl
     opentofu
-    talosctl
     kubernetes-helm
     cilium-cli
     fluxcd

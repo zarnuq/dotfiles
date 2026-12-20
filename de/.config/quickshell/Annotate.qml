@@ -377,7 +377,7 @@ FloatingWindow {
                                     if (r.saveToFile(out.file))
                                         Quickshell.execDetached(["bash", "-c", root.after, "_", out.file]);
                                     else
-                                        Quickshell.execDetached(["notify-send", "Screenshot", "Annotate: export failed"]);
+                                        Notify.send("Screenshot", "Annotate: export failed", "", "");
                                     root.finish();
                                 });
                             }

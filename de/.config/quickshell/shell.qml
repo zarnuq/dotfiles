@@ -59,6 +59,7 @@ ShellRoot {
     LazyLoader { active: Config.on("music");               Music {} }
     LazyLoader { active: Config.on("monitors");            Monitors {} }
     LazyLoader { active: Config.on("screenshot");          Screenshot {} }
+    LazyLoader { active: Config.on("dictate");             Dictation {} }
     LazyLoader { active: Config.on("keybinds");            Keybinds {} }
     LazyLoader { active: Config.on("bar");                 Bar {} }
     LazyLoader { active: Config.on("cpuGraph");            CpuGraph {} }
@@ -71,4 +72,5 @@ ShellRoot {
     LazyLoader { active: Config.on("habits");              Habits {} }
     LazyLoader { active: Config.on("osd");                 Osd {} }
     LazyLoader { active: Config.on("spotlight");           Spotlight {} }
+    LazyLoader { active: Config.on("trackNotify");         TrackNotify {} }
 }

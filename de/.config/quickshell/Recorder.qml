@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import "Util.js" as Util
 
 // Screen recording with wf-recorder, started from the capture menu
 // (Screenshot.qml) and shown on the bar while it runs. A singleton because the
@@ -70,10 +71,9 @@ Singleton {
         stderr: StdioCollector { id: err }
         onExited: code => {
             if (code === 0)
-                Quickshell.execDetached(["notify-send", "Recording", "Saved " + root.file]);
+                Notify.send("Recorder", "Recording saved", root.file, "");
             else if (code !== root.cancelled)
-                Quickshell.execDetached(["notify-send", "-u", "critical", "Recording failed",
-                                         err.text.trim().split("\n").pop() || ("exit " + code)]);
+                Notify.send("Recorder", "Recording failed", Util.lastLine(err.text, "exit " + code), "critical");
         }
     }
 }

@@ -46,6 +46,7 @@ Singleton {
         { name: "Random wallpaper", desc: "from ~/Pictures/bgs", glyph: "󰊠", args: ["wallpaper", "random"] },
         { name: "Screenshot / record", desc: "capture menu",  glyph: "󰄀", args: ["screenshots",     "open"] },
         { name: "Annotate clipboard", desc: "image → annotator", glyph: "󰏬", args: ["capture",   "annotate"] },
+        { name: "Dictate",          desc: "speech → clipboard",  glyph: "󰍬", args: ["dictate",   "toggle"] },
         { name: "Flash cursor",     desc: "spotlight",           glyph: "󰍉", args: ["spotlight", "flash"] },
         { name: "Play / pause",     desc: "MPD",                 glyph: "󰐊", args: ["media",     "playpause"] }
     ]

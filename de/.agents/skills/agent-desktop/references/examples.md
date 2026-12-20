@@ -291,6 +291,10 @@ private desktop.
 
 ## Test in a browser (Firefox, Zen, Chromium)
 
+For working a website (forms, navigation, reading), use `agent-desk browser`
+(SKILL.md). The recipes below are for testing the browser's own pixels, or
+Chromium. `agent-desk browser start --binary zen-browser` drives Zen the same way.
+
 Chromium needs only flags:
 
 ```sh
@@ -322,8 +326,9 @@ agent-desk find-text 'text on the loaded page' --timeout 20
 
 `MOZ_CRASHREPORTER_DISABLE` stops a crash-reporter window from matching
 `wait-window`. Serve local fixtures with `python3 -m http.server -b 127.0.0.1
-PORT -d DIR` (run it in the background). The browser has no eval channel here:
-assert through the page, `clip get`, or saved files.
+PORT -d DIR` (run it in the background). A browser started this way has no
+eval channel: assert through the page, `clip get`, or saved files. One started
+with `agent-desk browser start` has `browser js` and `browser read`.
 
 ## Drive a remote console in a browser (VM labs, noVNC, Guacamole)
 

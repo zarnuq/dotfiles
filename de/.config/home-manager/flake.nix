@@ -39,20 +39,6 @@
             # (NoMatches "#chat" on WordSelectScreen); 10476 others pass.
             # Drop once upstream fixes them.
             mistral-vibe = prev.mistral-vibe.overridePythonAttrs (old: { doCheck = false; });
-
-            pythonPackagesExtensions =prev.pythonPackagesExtensions ++ [
-              (pyfinal: pyprev: {
-                # anyio 4.14.2's TLS tests fail on python3.12 in nixpkgs a7868a7
-                # ("server_hostname can only be specified in client mode"), which
-                # takes httpx -> certipy-ad/proxy-py -> netexec down with it.
-                # Library itself is fine — skip the check phase. 3.12 only: 3.14 anyio
-                # passes and is cached; touching it rebuilds every dependent from source.
-                anyio =
-                  if pyprev.python.pythonVersion == "3.12"
-                  then pyprev.anyio.overridePythonAttrs (old: { doCheck = false; })
-                  else pyprev.anyio;
-              })
-            ];
           })
         ];
       };

@@ -91,6 +91,9 @@
         .{ .key = "Super+slash", .action = .{ .spawn = "qs ipc call keybinds toggle" } },
         .{ .key = "Super+BackSpace", .action = .{ .spawn = "kitty --single-instance --class float" } },
         .{ .key = "Super+v", .action = .{ .spawn = "qs ipc call clipboard toggle" } },
+        // dictation: Super+y copies the whole take; Super+Shift+y types as you speak
+        .{ .key = "Super+y", .action = .{ .spawn = "qs ipc call dictate toggle" } },
+        .{ .key = "Super+Shift+y", .action = .{ .spawn = "qs ipc call dictate toggleLive" } },
         .{ .key = "Super+x", .action = .{ .spawn = "qs ipc call processes toggle" } },
         .{ .key = "Super+z", .action = .{ .spawn = "kitty --single-instance --class float -e $HOME/.local/bin/svfzf" } },
         .{ .key = "Super+Shift+z", .action = .{ .spawn = "kitty --single-instance --class float -e $HOME/.local/bin/ssvfzf" } },

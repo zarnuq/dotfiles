@@ -48,6 +48,49 @@ Quickshell panel, which runs View, Take control, Resume and Stop. There is no
 `ISO_Left_Tab`, US layout): WayVNC's `send_key_with_level` otherwise rewrites the
 modifiers to the keysym's own level, so `Super+Shift+q` arrived as a bare `q`.
 
+## Browser (`agent-desk browser`, `browser.py`)
+
+A GUI Firefox on the private desktop, driven over Marionette (TCP 127.0.0.1,
+port 2899 by default, because the certs workers own 2828+N on the same desktop; `--port` /
+`AGENT_DESK_BROWSER_PORT` for others. `start` refuses a port that is already
+taken, so it never drives another browser). The client
+side (`share/agent-desk/browser.py`) talks to Firefox itself; the supervisor's
+`browser` command is only its gate, so claims and pause apply as to input.
+Each verb opens a Marionette session and deletes it. Adapted from the Marionette
+driver in `~/notes/certs/bin/web` and from Omarchy's `agent browser`. Facts
+that cost time:
+
+- Marionette takes **flat** session capabilities. The W3C form
+  `{capabilities: {alwaysMatch: …}}` is accepted and ignored, so
+  `unhandledPromptBehavior` stayed at "dismiss and notify" and every page alert
+  was dismissed before `dialog` could see it.
+- A killed Firefox loses cookies it hasn't flushed, which is a lost sign-in.
+  `browser stop` quits through `Marionette:Quit`, or by closing its windows when
+  it runs without Marionette, and kills only after 15 s.
+- Google and Cloudflare refuse sign-in under Marionette (`navigator.webdriver`
+  is true). `browser signin URL` restarts the profile plain, asks Miles to sign
+  in under Take control, then restarts it with Marionette. Cookies persist.
+- Each session sets `Marionette:SetContext content`: one left in chrome scope
+  failed every command with "privileged scope" (certs NOTES).
+- Control numbers are a `data-agent-ref` attribute on the element and a counter
+  in `$runtime/browser-state-PORT.json` that only grows.
+- Downloads go to `~/Downloads/agent-desk` (prefs in the profile's `user.js`).
+- A page that clones a stamped element copies `data-agent-ref`, and a command
+  killed after stamping never saved the counter; the listing restamps
+  duplicates and starts above the highest number on the page.
+- Guards (exit 4) cover `press --text`, `type` and `key`: secret fields are
+  found by type, autocomplete and name/label words (camelCase split, so
+  `userPassword` counts and "Passenger" doesn't); WebDriver key codes
+  (U+E000-U+F8FF) inside text are refused, since `ElementSendKeys` would send
+  them as Ctrl+V or Enter; Enter/Space on a focused destructive control, or
+  Enter submitting a form whose submit button is one, need `--confirmed`.
+  `js` bypasses all of it and is for setup and assertions only.
+  `AGENT_DESK_SECRET_FIELDS=allow` lifts the secret guard for a runbook whose
+  course simulations ask for sample passwords.
+
+`agent-desk ask MESSAGE [--wait]` sends a critical notification with View and
+Take control buttons; with `--wait` it blocks until Resume.
+
 ## Claims, links, recording
 
 A claim (`claim NAME [IDLE_S]`, default 300 s idle) makes input, `clip`,

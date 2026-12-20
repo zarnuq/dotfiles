@@ -28,7 +28,7 @@ SCRIPT = str(Path(__file__).resolve())
 NOTES = Path.home() / 'notes'
 AGENT_CONFIG = '.obsidian-agent'
 MUTATIONS = {'run', 'obsidian-cli', 'obsidian', 'key', 'type', 'move', 'click', 'scroll', 'drag',
-             'focus', 'desktop', 'geometry', 'close', 'clip', 'release', 'kill'}
+             'focus', 'desktop', 'geometry', 'close', 'clip', 'release', 'kill', 'browser'}
 CLAIM_TTL = 300  # idle seconds before an unreleased claim lapses
 SESSION_KEYS = ('XDG_RUNTIME_DIR', 'XDG_CONFIG_HOME', 'XDG_STATE_HOME',
                 'XDG_CACHE_HOME', 'AGENT_DESK_RUNTIME', 'WAYLAND_DISPLAY', 'DISPLAY', 'AT_SPI_BUS_ADDRESS',
@@ -796,6 +796,10 @@ class Desktop:
                 subprocess.run(['wl-copy', '--clear'], env=self.env, capture_output=True, timeout=5)
                 return dict(ok=True)
             raise ValueError('clip set TEXT | get | types | clear  [--type MIME]')
+        if command == 'browser':
+            # The browser client talks to Firefox itself; this is its gate: the claim
+            # and pause checks above refuse it like any input.
+            return dict(ok=True)
         if command == 'windows':
             return reach_request(self.env, 'list')
         if command in ('focus', 'desktop', 'geometry', 'close'):
@@ -1232,6 +1236,42 @@ def find_text_once(args):
         print(x, y)
 
 
+def ask(message, wait=False, timeout=1800, control_only=False):
+    """Tell Miles the agent needs them, with buttons that open the desktop.
+    With wait: block for the answer. Take control pauses the agent, so this
+    returns once Resume is pressed; View returns at once; a dismissal fails."""
+    note = ['notify-send', '-a', 'Agent desktop', '-u', 'critical', '-A', 'control=Take control'] + \
+        ([] if control_only else ['-A', 'view=View']) + ['--', 'Agent needs you', message]
+    me = [sys.executable, SCRIPT]
+    if not wait:
+        subprocess.Popen(['sh', '-c', 'py=$0 me=$1; shift; k=$("$@"); case $k in '
+                          'control) exec "$py" "$me" view --control;; view) exec "$py" "$me" view;; esac'] + me + note,
+                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                         start_new_session=True)
+        return 'asked'
+    try:
+        reply = subprocess.run(note, capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        raise RuntimeError(f'no answer within {timeout:g} s')
+    if reply.returncode:
+        raise RuntimeError(f'notify-send failed: {reply.stderr.strip() or reply.returncode}')
+    answer = reply.stdout.strip()
+    deadline = time.monotonic() + timeout  # the manual-control wait gets its own full timeout
+    if answer == 'view':
+        request('view')
+        ensure_viewer_shown()
+        return 'viewer open: Miles is watching'
+    if answer != 'control':
+        raise RuntimeError('Miles dismissed the request')
+    request('view', ['--control'])
+    ensure_viewer_shown()
+    while request('status')['paused']:
+        if time.monotonic() > deadline:
+            raise RuntimeError(f'still under manual control after {timeout:g} s')
+        time.sleep(1)
+    return 'Miles finished and resumed'
+
+
 def obsidian_reveal(args):
     """Expand a vault file's folders in the private Obsidian's file explorer,
     scroll it into view and print the screen X Y of its row, to click with real
@@ -1270,6 +1310,12 @@ def main():
     if len(sys.argv) > 1 and sys.argv[1] == '_serve':
         serve(Path(sys.argv[2]), sys.argv[3], int(sys.argv[4]), int(sys.argv[5]), sys.argv[6], json.loads(sys.argv[7]))
         return
+    if sys.argv[1:2] == ['browser']:
+        # Its own argument handling: argparse's REMAINDER refuses a leading option.
+        sys.path.insert(0, str(Path(SCRIPT).parents[1] / 'share/agent-desk'))
+        import browser
+        sys.exit(browser.main(sys.argv[2:], runtime(), request,
+                              lambda message, wait=False, control_only=False: ask(message, wait, control_only=control_only)))
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest='command', required=True)
     p = sub.add_parser('start')
@@ -1314,6 +1360,11 @@ def main():
     p.add_argument('text')
     p.add_argument('--timeout', type=float, default=20)
     p.add_argument('--exact', action='store_true', help='appId must equal TEXT (skips crash reporters etc.)')
+    p = sub.add_parser('ask', help='notify Miles that the agent needs them, with View/Take control buttons')
+    p.add_argument('message')
+    p.add_argument('--wait', action='store_true', help='block for the answer (and, after Take control, until Resume)')
+    p.add_argument('--timeout', type=float, default=1800)
+    sub.add_parser('browser', help='work web pages in a Firefox over Marionette (browser --help)')
     p = sub.add_parser('view')
     p.add_argument('--control', action='store_true', help='pause the agent and enable manual input')
     p.add_argument('--no-open', action='store_true', help='prepare viewer socket without opening a host window')
@@ -1371,6 +1422,9 @@ def main():
         if args.command == 'view' and args.no_open:
             values.append('--no-open')
         try:
+            if args.command == 'ask':
+                print(ask(args.message, args.wait, args.timeout))
+                return
             if args.command in ('wait-idle', 'compare', 'find-text', 'ocr', 'obsidian-reveal'):
                 {'wait-idle': wait_idle, 'compare': compare, 'find-text': find_text, 'ocr': ocr,
                  'obsidian-reveal': obsidian_reveal}[args.command](args)

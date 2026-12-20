@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import Quickshell.Io
 import QtQuick
+import "Util.js" as Util
 
 // Process killer (Super+X / `qs ipc call processes toggle`; replaces killfzf).
 // `ps --forest` snapshot, type to filter, Tab marks, Enter sends SIGTERM to the
@@ -72,7 +73,7 @@ Picker {
         property string note: ""
         stderr: StdioCollector { id: killErr }
         onExited: code => {
-            root.status = code === 0 ? killer.note : (killErr.text.trim().split("\n").pop() || "kill failed");
+            root.status = code === 0 ? killer.note : Util.lastLine(killErr.text, "kill failed");
             root.marked = ({});
             relist.restart();
         }

@@ -85,6 +85,7 @@ Singleton {
         { key: "notificationHistory", group: "Notifications", label: "History + DND menu" },
 
         { key: "osd",                 group: "Feedback",    label: "OSD (volume/mic/brightness)" },
+        { key: "trackNotify",         group: "Feedback",    label: "Track change notification" },
         { key: "spotlight",           group: "Feedback",    label: "Cursor spotlight (shake)" },
 
         { key: "session",             group: "Session",     label: "Lock screen + idle lock" },
@@ -101,6 +102,7 @@ Singleton {
         { key: "monitors",            group: "Session",     label: "Display configurator" },
         { key: "powermode",           group: "Session",     label: "Power modes (laptop)" },
         { key: "screenshot",          group: "Session",     label: "Screenshots" },
+        { key: "dictate",             group: "Session",     label: "Dictation (whisper, Super+y)" },
         { key: "keybinds",            group: "Session",     label: "Keybind cheatsheet" },
 
         { key: "bar",                 group: "Panel",       label: "Status bar" },

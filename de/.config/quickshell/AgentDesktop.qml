@@ -14,25 +14,34 @@ Scope {
         function open(): void { AgentDesktopState.openPanel(""); }
     }
 
+    // The panel heads the top-right column (Corner.qml); the OSD and the
+    // notification popups start below it while it's open.
+    Binding {
+        target: Corner
+        property: "panelHeight"
+        value: panel.visible ? panel.implicitHeight : 0
+    }
+    Binding {
+        target: Corner
+        property: "panelOutput"
+        value: panel.screen ? panel.screen.name : ""
+    }
+
     PanelWindow {
         id: panel
         visible: AgentDesktopState.panelOpen
         screen: Config.screen(AgentDesktopState.panelScreen) || Config.pinScreen
         anchors { top: true; right: true }
-        margins { top: Config.s(30); right: Config.s(8) }
-        implicitWidth: Config.s(380)
+        // Styled and placed as a notification card so the corner reads as one
+        // column (Corner.qml).
+        margins { top: Corner.gap; right: Corner.gap }
+        implicitWidth: Corner.cardWidth
         implicitHeight: contents.implicitHeight + Config.s(24)
         exclusiveZone: 0
         WlrLayershell.layer: WlrLayer.Overlay
-        color: Theme.base
+        color: "transparent"
 
-        Rectangle {
-            anchors.fill: parent
-            color: "transparent"
-            border.width: Config.s(1)
-            border.color: Theme.surface1
-            radius: Theme.borderRadius
-        }
+        CornerCard { anchors.fill: parent }
 
         Column {
             id: contents

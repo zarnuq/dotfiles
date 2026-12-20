@@ -49,28 +49,31 @@ Row {
         rightPadding: Config.s(8)
     }
 
-    Loader {
-        active: Config.on("agentDesktop")
-        anchors.verticalCenter: parent.verticalCenter
-        sourceComponent: Txt {
-            font.pixelSize: root.fontSize
-            color: !AgentDesktopState.status.running ? Theme.overlay1
-                 : AgentDesktopState.status.paused ? Theme.peach : Theme.green
-            text: !AgentDesktopState.status.running ? "AI off"
-                : AgentDesktopState.status.paused ? "AI paused"
-                : "AI · " + (AgentDesktopState.status.windows || []).length
-            MouseArea {
-                anchors.fill: parent
-                onClicked: AgentDesktopState.togglePanel(root.screenName)
-            }
+    // Activity blocks: shown only while something is running, like REC.
+    // Config.on() comes first in each binding so a feature that's off never
+    // builds its singleton (AgentDesktopState polls its status file).
+    Block {
+        readonly property bool on: Config.on("agentDesktop") && AgentDesktopState.status.running
+        readonly property bool paused: on && AgentDesktopState.status.paused
+        visible: on
+        text: !on ? "" : paused ? "󰚩 AI paused"
+                    : "󰚩 AI · " + (AgentDesktopState.status.windows || []).length
+        color: paused ? Theme.peach : Theme.green
+        MouseArea {
+            anchors.fill: parent
+            onClicked: AgentDesktopState.togglePanel(root.screenName)
         }
     }
-    Delim { visible: Config.on("agentDesktop") }
-
     Block {
         visible: Recorder.recording
         text: "󰑊 REC"
         color: Theme.red
+    }
+    Block {
+        readonly property string phase: Config.on("dictate") ? Dictate.phase : "idle"
+        visible: phase !== "idle"
+        text: phase === "recording" ? (Dictate.live ? "󰍬 LIVE" : "󰍬 DICT") : "󰍬 …"
+        color: phase === "recording" ? Theme.red : Theme.peach
     }
     Block {
         text: root.statusData.ip

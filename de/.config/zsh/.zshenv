@@ -1,4 +1,7 @@
-export PATH=/home/miles/.nix-profile/bin:/nix/var/nix/profiles/default/bin:/home/miles/.local/bin:/usr/local/bin:/usr/bin:/bin
+# kbinbox (Kali tools, kbinboxctl) first, then nix and home-manager.
+export PATH=/home/miles/.local/share/kbinbox/bin:/home/miles/.nix-profile/bin:/nix/var/nix/profiles/default/bin:/home/miles/.local/bin:/usr/local/bin:/usr/bin:/bin
+# zsh completions installed per user (kbinboxctl).
+fpath=($HOME/.local/share/zsh/site-functions $fpath)
 # /etc/zsh/zshenv sources nix-daemon.sh (which sets __ETC_PROFILE_NIX_SOURCED=1
 # and adds nix to PATH). Then /etc/zsh/zprofile sources /etc/profile.env, whose
 # baselayout `export PATH=...` wipes nix out — and the nix.sh re-run later in

@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import "Util.js" as Util
 
 // Palette menu (Super+R c / `qs ipc call theme toggle`): pin a fixed palette
 // (one row per ~/.config/theme/<id>.json) or follow the wallpaper. A front end for ~/.local/bin/theme-set, which owns the
@@ -43,7 +44,7 @@ Picker {
         stderr: StdioCollector { id: applyErr }
         onExited: code => {
             if (code === 0) root.hide();
-            else root.status = applyErr.text.trim().split("\n").pop() || ("theme-set exited " + code);
+            else root.status = Util.lastLine(applyErr.text, "theme-set exited " + code);
         }
     }
 

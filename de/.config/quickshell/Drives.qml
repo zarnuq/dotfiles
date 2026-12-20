@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import Quickshell
 import Quickshell.Io
 import QtQuick
+import "Util.js" as Util
 
 // Removable drives (Super+R u / `qs ipc call drives toggle`): every hotplug
 // disk's filesystems, mounted or not. Enter mounts (udisksctl, under
@@ -53,8 +54,8 @@ Picker {
         stdout: StdioCollector { id: actOut }
         stderr: StdioCollector { id: actErr }
         onExited: code => {
-            root.status = code === 0 ? actOut.text.trim().split("\n").pop() || ""
-                        : actErr.text.trim().split("\n").pop() || "failed (exit " + code + ")";
+            root.status = code === 0 ? Util.lastLine(actOut.text, "")
+                        : Util.lastLine(actErr.text, "failed (exit " + code + ")");
             blk.refresh();
         }
     }

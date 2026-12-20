@@ -53,8 +53,7 @@
     ],
     "defaultMode": "auto"
   },
-  "model": "opus",
-  "claudeMdExcludes": ["/home/miles/dotfiles/de/.claude/CLAUDE.md"],
+  "model": "claude-opus-4-6",
   "skillOverrides": {
     "anthropic-skills:resume-ats-optimizer": "off",
     "anthropic-skills:computer-use": "off",
@@ -133,7 +132,14 @@
   "effortLevel": "high",
   "advisorModel": "opus",
   "tui": "fullscreen",
+  "voice": {
+    "enabled": true,
+    "mode": "hold"
+  },
   "skipDangerousModePermissionPrompt": true,
+  "claudeMdExcludes": [
+    "/home/miles/dotfiles/de/.claude/CLAUDE.md"
+  ],
   "theme": "dark",
   "switchModelsOnFlag": true,
   "inputNeededNotifEnabled": false,
@@ -177,5 +183,6 @@
       "**Org-specific CLIs**: None configured — repo-specific tools in routine use: `stow`, `doas` (elevation, no sudo), `emerge`/`nix`/`home-manager`, `qs` (quickshell IPC), zig toolchain",
       "Routine under /home/miles/dotfiles/ prefix: editing de/.config/**, tests/, .claude/skills/quickshell/**, stow/unstow operations, quickshell restart/reload commands"
     ]
-  }
+  },
+  "voiceEnabled": true
 }

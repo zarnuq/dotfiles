@@ -54,8 +54,7 @@ Singleton {
     function warn(): void {
         if (root.low && !root.warned) {
             root.warned = true;
-            Quickshell.execDetached(["notify-send", "-u", "critical", "-a", "battery",
-                                     "Battery low", root.level + "% remaining — plug in."]);
+            Notify.send("battery", "Battery low", root.level + "% remaining — plug in.", "critical");
         } else if (root.warned && (root.onAc || root.level >= 25)) {
             root.warned = false;
         }

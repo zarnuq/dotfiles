@@ -27,8 +27,10 @@ PanelWindow {
     exclusiveZone: 0
     color: "transparent"
     anchors { top: true; right: true }
-    margins { top: s(10); right: s(10) }
-    implicitWidth: s(350)
+    // Last in the top-right column: below the agent-desk panel and the OSD
+    // while they're up (Corner.qml).
+    margins { top: Corner.notificationsTop(root.screen ? root.screen.name : ""); right: Corner.gap }
+    implicitWidth: Corner.cardWidth
     // The stack scrolls a whole card per wheel notch, and the window is sized
     // to the whole cards that fit under `cap` from `top` down, so the bottom
     // edge never cuts a card in half. Long bodies are capped (maximumLineCount
@@ -118,14 +120,12 @@ PanelWindow {
                 id: rep
                 model: NotificationService.live
 
-                delegate: Rectangle {
+                delegate: CornerCard {
                     id: card
                     required property var modelData
                     width: col.width
                     implicitHeight: content.height + root.s(24)
-                    color: Theme.base
-                    border.width: root.s(2)
-                    border.color: card.modelData.urgency === NotificationUrgency.Critical ? Theme.peach
+                    borderColor: card.modelData.urgency === NotificationUrgency.Critical ? Theme.peach
                                 : card.modelData.urgency === NotificationUrgency.Low ? Theme.surface1
                                 : Theme.mauve
 
@@ -190,7 +190,21 @@ PanelWindow {
                             Column {
                                 width: head.width - img.width - head.spacing
                                 spacing: root.s(2)
-                                Txt { text: card.modelData.appName || "Notification"; color: Theme.subtext0; font.pixelSize: root.s(15) }
+                                Item {
+                                    width: parent.width
+                                    height: app.height
+                                    Txt { id: app; text: card.modelData.appName || "Notification"; color: Theme.subtext0; font.pixelSize: root.s(15) }
+                                    // Repeats collapse into this card (NotificationService.counts).
+                                    Txt {
+                                        readonly property int n: NotificationService.countOf(card.modelData)
+                                        visible: n > 1
+                                        anchors.right: parent.right
+                                        text: n + "×"
+                                        color: Theme.peach
+                                        font.bold: true
+                                        font.pixelSize: root.s(15)
+                                    }
+                                }
                                 Txt { text: card.modelData.summary; font.bold: true; font.pixelSize: root.s(20)
                                       width: parent.width; wrapMode: Text.WordWrap }
                                 Txt {

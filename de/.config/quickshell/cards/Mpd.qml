@@ -29,12 +29,7 @@ Widget {
 
     // ── MPD specifically — media keys target MPD, never the active player.
     // Parity with the old `playerctl -p mpd …` binds. ──
-    readonly property var mpdPlayer: {
-        var ps = Mpris.players ? Mpris.players.values : [];
-        for (var i = 0; i < ps.length; i++)
-            if ((ps[i].dbusName || "").toLowerCase().indexOf("mpd") >= 0) return ps[i];
-        return null;
-    }
+    readonly property var mpdPlayer: MpdPlayer.player
 
     // XF86Audio{Play,Prev,Next} -> `qs ipc call media {playpause,previous,next}`
     // (replaces media-sound/playerctl; reuses this already-running process).
