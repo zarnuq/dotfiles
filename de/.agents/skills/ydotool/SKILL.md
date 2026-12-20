@@ -18,7 +18,7 @@ python3 <skill-dir>/scripts/inspect_desktop.py          # binaries, uinput, sock
 python3 <skill-dir>/scripts/inspect_desktop.py --state  # one Reach snapshot: outputs, desktops, titles, "mod"
 ```
 
-`connected_socket` in the report is the authority; export it as `YDOTOOL_SOCKET` (normally `/run/ydotoold/socket`, from the [runit service](runit/README.md)). Call `/home/miles/.nix-profile/bin/ydotool` by absolute path; agent shells can lack Nix on PATH. If the inspector fails, report the missing device, socket or permission and stop sending input. Starting daemons, loading uinput and changing permissions are setup work the user must ask for.
+`connected_socket` in the report is the authority; export it as `YDOTOOL_SOCKET` (normally `/run/ydotoold/socket`, from the [runit service](runit/README.md)). Call `/home/miles/.local/share/grabbit/bin/ydotool` by absolute path; agent shells can lack Nix on PATH. If the inspector fails, report the missing device, socket or permission and stop sending input. Starting daemons, loading uinput and changing permissions are setup work the user must ask for.
 
 ## Choose how to navigate
 

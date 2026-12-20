@@ -12,7 +12,7 @@ import sys
 
 
 def binary(name):
-    local = Path('/home/miles/.nix-profile/bin') / name
+    local = Path('/home/miles/.local/share/grabbit/bin') / name
     return shutil.which(name) or (str(local) if os.access(local, os.X_OK) else None)
 
 

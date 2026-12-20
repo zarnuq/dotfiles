@@ -77,7 +77,7 @@ as "don't send `set_position`" — river then auto-places the head wherever it l
 (it put HDMI-A-1 side-by-side with eDP-1, not above it). The laptop's external sits
 past x=5000 so it never collides with the desktop's DP block.
 
-**Env vars (set by reach `.env` block):** `XDG_CURRENT_DESKTOP=river`, `XDG_SESSION_TYPE=wayland`, `QT_QPA_PLATFORM=wayland`, `DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus`, `PROTON_ENABLE_WAYLAND=1`, plus an explicit **`PATH`** and **`XDG_DATA_DIRS`** that put `~/.nix-profile` first — greetd doesn't reliably hand the nix profile down (it differs between the desktop and the laptop), so without them a bind spawning a nix-installed binary silently does nothing. Note this `XDG_DATA_DIRS` is nix-**first**, while `home.nix`'s `home.sessionVariables` copy is nix-last; reach's is the one a session actually gets. Does **not** set `QT_QPA_PLATFORMTHEME`/`QT_STYLE_OVERRIDE` (old dwl setupenv did) — re-export if Qt apps stop picking up qt6ct/Kvantum.
+**Env vars (set by reach `.env` block):** `XDG_CURRENT_DESKTOP=river`, `XDG_SESSION_TYPE=wayland`, `QT_QPA_PLATFORM=wayland`, `DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus`, `PROTON_ENABLE_WAYLAND=1`, plus an explicit **`PATH`** with grabbit's profile (`~/.local/share/grabbit/bin`) first, since greetd doesn't reliably hand it down, and `XDG_DATA_DIRS=/usr/local/share:/usr/share`.
 
 **Autostart** (`de/.config/reach/autostart.sh`) is minimal — most daemons moved to runit user services. It: pins `DBUS_SESSION_BUS_ADDRESS` to `$XDG_RUNTIME_DIR/bus`, starts `runsvdir $HOME/.local/sv` if not running and waits for the bus socket, retries `qs ipc call music toggle` until quickshell's IPC answers, and `dconf load`s `~/.config/dconf/interface.dconf` into GNOME settings.
 

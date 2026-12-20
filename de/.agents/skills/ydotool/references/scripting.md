@@ -7,7 +7,7 @@ Verified with ydotool 1.0.4 through `/run/ydotoold/socket` on 2026-10-12. Runnab
 - **Wrap commands in functions, not strings.** zsh does not word-split `$cmd args`: `U="python3 ui.py"; $U find x` fails with `no such file or directory`. Use `ui() { ...; }`.
 - **Stop on the first failure.** Use `set -eu` in scripts and `&&` between locate and act steps in one-liners. In an earlier session a failed locate step was followed by typing that still ran and went to whatever had focus.
 - **Wrap AT-SPI calls in `timeout 30`.** A hung accessibility call otherwise blocks the shell.
-- **Absolute path and socket every time:** `YDOTOOL_SOCKET=/run/ydotoold/socket /home/miles/.nix-profile/bin/ydotool ...`. Without the socket variable, 1.0.4 tries `$XDG_RUNTIME_DIR/.ydotool_socket`, which does not exist here.
+- **Absolute path and socket every time:** `YDOTOOL_SOCKET=/run/ydotoold/socket /home/miles/.local/share/grabbit/bin/ydotool ...`. Without the socket variable, 1.0.4 tries `$XDG_RUNTIME_DIR/.ydotool_socket`, which does not exist here.
 - `ydotool click` prints a line like `c0 110` on stdout. This is normal output, not an error. Redirect it to `/dev/null`.
 - Subcommand `--help` needs a reachable daemon. Top-level `--help` does not.
 

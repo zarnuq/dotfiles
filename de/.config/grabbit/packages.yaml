@@ -1,0 +1,199 @@
+# grabbit: what to install. `grabbit sync` makes disk match this file,
+# `grabbit update [name]` moves to newer versions, `grabbit check` lists them.
+#
+# Sections say where things come from:
+#   github: / npm: / pypi: / cargo:   name: id          (`name:` alone if id == name)
+#                                     name: { src: id, bin: [cmd, ...] or { cmd: path } }
+#   feed:                             name: { src: https://..., version/url/hash: JSON pointers (/a/b) }
+# Any other section is an environment (a distro's packages, built together into
+# rollback-able generations): its settings, then packages: with `pkg:` or
+# `pkg: { testcmd: cmd, bin: [...] }`.
+# Quote versions and anything that looks like a number or yes/no.
+
+github:
+  codex: openai/codex
+  opencode: sst/opencode
+  # moved from home-manager (2026-12-20)
+  tealdeer: { src: tealdeer-rs/tealdeer, bin: { tldr: tealdeer-linux-x86_64-musl } }
+  caligula: ifd3f/caligula
+  cilium: cilium/cilium-cli
+  flux: fluxcd/flux2
+  tofu: opentofu/opentofu
+  matugen: { src: InioX/matugen, asset: x86_64.tar.gz }   # assets don't say "linux"
+  yt-dlp: yt-dlp/yt-dlp
+  obscura: { src: h4ckf0r0day/obscura, bin: { obscura: obscura, obscura-worker: obscura-worker } }
+
+  # Steam compatibility tool, not a command: dest links it where Steam looks (a fixed folder
+  # name, so each update replaces it; pick "GE-Proton" in a game's compatibility settings).
+  proton-ge:
+    src: GloriousEggroll/proton-ge-custom
+    asset: x86_64.tar.gz
+    dest: ~/.local/share/Steam/compatibilitytools.d/GE-Proton
+
+pypi:
+  vibe: mistral-vibe
+  # qmlls from the PySide6 wheel, only qmlls linked. The path pins python 3.14.
+  qmlls:
+    src: pyside6-essentials
+    bin: { qmlls: lib/python3.14/site-packages/PySide6/qmlls }
+  ansible: ansible-core
+  openstack: python-openstackclient
+  asyncua:                # was pipx's; OPC UA tools (uals, uaclient, ...)
+
+  python:
+    libs:
+      # AD / SMB / WinRM
+      [termcolor, aiohttp, tabulate, impacket, pywinrm, ldap3, pyasn1,
+      # workshop reqs (~/Workshops requirements.txt)
+      pyyaml, pycdlib, lxml, xmljson, passlib, jmespath, jsonschema, netaddr,
+      # HTTP / web
+      requests, httpx, beautifulsoup4, xmltodict, flask, websocket-client,
+      # crypto
+      cryptography, pycryptodome, pyopenssl, asn1crypto,
+      # network / recon
+      dnspython, scapy, paramiko, python-nmap, shodan,
+      # exploit dev / binary
+      pwntools, pefile, capstone, angr,
+      # CTF crypto / solving
+      z3-solver, gmpy2, sympy,
+      # output / TUI / misc
+      rich, colorama, pymongo, opencv-python, virtualenv]
+
+feed:
+  kubectl:
+    src: https://dl.k8s.io/release/stable.txt
+    url: https://dl.k8s.io/release/{version}/bin/linux/amd64/kubectl
+  # helm's GitHub releases carry no binaries; they're on get.helm.sh
+  helm:
+    src: https://api.github.com/repos/helm/helm/releases/latest
+    version: /tag_name
+    url: https://get.helm.sh/helm-{version}-linux-amd64.tar.gz
+  claude:
+    src: https://downloads.claude.ai/claude-code-releases/latest
+    url: https://downloads.claude.ai/claude-code-releases/{version}/linux-x64/claude
+  agy:
+    src: https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/linux_amd64.json
+    version: /version
+    url: /url
+    hash: /sha512
+  kiro:
+    src: https://prod.download.desktop.kiro.dev/stable/metadata-linux-x64-stable.json
+    version: /currentRelease
+    url: https://prod.download.desktop.kiro.dev/releases/stable/linux-x64/signed/{version}/tar/kiro-ide-{version}-stable-linux-x64.tar.gz
+  # zls is pinned to the 0.16.1 tag to match zig 0.16 (`update` can't move it); bump with zig.
+  zls:
+    src: https://api.github.com/repos/zigtools/zls/releases/tags/0.16.1
+    version: /tag_name
+    url: /assets/22/browser_download_url
+    hash: /assets/22/digest
+
+# Rolling Arch: grabbit update arch pulls the latest; rollback if one breaks.
+# grabbit env arch list|diff|rollback|gc|plan|search CMD|switch
+arch:
+  backend: pacman
+  image: archlinux:base
+  sources:
+    - https://geo.mirror.pkgbuild.com/$repo/os/$arch   # live mirror: rolling (grabbit update arch)
+  minimal: true
+  keep: 3
+  raw: [bandwhich]
+  # inetutils: keep the host's hostname, and skip its servers
+  exclude: [/usr/bin/hostname, /usr/bin/dnsdomainname, /usr/bin/ftpd, /usr/bin/rlogind, /usr/bin/rshd, /usr/bin/talkd, /usr/bin/telnetd]
+  packages:
+    jq: { testcmd: jq --version }
+    ripgrep: { bin: { ripgrep: rg } }
+    chromium:
+    firefox:
+    signal-desktop:
+    obsidian:
+    nemo:
+    remmina:
+    inetutils:
+    nfs-utils: { testcmd: showmount --version }   # showmount; mounting NFS needs root (Portage)
+    code: { testcmd: code --version }   # VS Code, open-source build (Open VSX extensions)
+    ydotool:
+    aur/termius:   # AUR: built by an unprivileged user inside the build (grabbit update arch rebuilds it)
+
+kali:
+  image: kalilinux/kali-last-release
+  sources:
+    - deb http://http.kali.org/kali kali-last-snapshot main contrib non-free non-free-firmware
+  minimal: true       # strip docs, man pages and translations
+  recommends: false   # hard Depends only
+  keep: 3             # generations gc keeps (gen 0 and current always stay)
+  # always run with network capabilities (raw sockets, monitor mode, low ports)
+  raw: [masscan, macchanger, tcpdump, responder, bettercap, aircrack-ng, airodump-ng, aireplay-ng]
+  testcmd: ["python3 -c 'import impacket'"]
+  # also: binds: [/opt/wordlists], hooks: [pipx install x], exclude, elevate, auto_gc
+
+  # bin: rename a command or add one grabbit doesn't find (rarely needed).
+  # testcmd: must pass before a new generation goes live.
+  packages:
+    # recon & osint
+    enum4linux-ng:
+    theharvester:
+    whois:
+    dnsrecon:
+
+    # scanning & enumeration
+    nmap: { testcmd: nmap --version }
+    onesixtyone:
+    snmpcheck:
+    nuclei:
+    rustscan:
+
+    # web
+    sqlmap: { testcmd: sqlmap --version }
+    gobuster: { testcmd: gobuster --version }
+    ffuf: { testcmd: ffuf -V }
+    feroxbuster:
+    whatweb:
+    wpscan:
+    katana:
+
+    # exploitation
+    metasploit-framework: { testcmd: msfvenom --list formats >/dev/null }
+    exploitdb:
+
+    # passwords
+    john: { testcmd: john --list=build-info >/dev/null }
+    hashcat: { testcmd: hashcat --version }
+    mesa-opencl-icd:
+    hashid:
+    hydra:
+
+    # wireless
+    aircrack-ng:
+    macchanger:
+
+    # sniffing & mitm
+    wireshark:
+    tshark: { testcmd: tshark -v >/dev/null }
+    tcpdump:
+    bettercap:
+    responder:
+    qt6-wayland:   # Qt GUI apps (wireshark) on Wayland; a Recommends, so it must be listed
+    kali-menu:     # Kali's menu entries and icons (ghidra, burp...): grabbit exports the ones for listed tools
+
+    # post-exploitation, AD & tunneling
+    netcat-openbsd:
+    evil-winrm:
+    netexec: { testcmd: "nxc --version | grep -q '^[0-9]'" }
+    penelope:
+    ligolo-ng:
+    swaks:
+    smbclient:
+    samba-common-bin:   # net, smbpasswd, testparm
+    ldap-utils:
+    bind9-dnsutils:
+
+    # reverse engineering
+    gdb: { testcmd: gdb --version >/dev/null }
+    ghidra:
+    ropper:   # not in the pypi libs venv: its filebytes dep fails on python 3.14
+
+    # forensics & stego
+    binwalk:
+    steghide:
+    stegseek:
+    libimage-exiftool-perl: { testcmd: exiftool -ver }

@@ -53,7 +53,7 @@ Split context by where it lives:
 
 - **Lives in the files** (code, configs, docs, logs on disk): point to it with exact paths, functions and line numbers. Don't paste it. The subagent reads files with its own quota, and pasting costs Claude's.
 - **Lives only in this conversation**: paste it, because nothing else carries it. That covers what the user actually wants and why, decisions already made, approaches tried and ruled out, exact error text and command output, and facts Claude found out (for example "the bug only shows with `--json`" or "`foo()` is also called from `bar.py:88`").
-- **Machine and repo facts** that would mislead a fresh agent. For example: Gentoo with Nix home-manager and runit, so not systemd. Say which repo convention file to follow (`AGENTS.md`, `CLAUDE.md`), the test command, and "match the surrounding code style".
+- **Machine and repo facts** that would mislead a fresh agent. For example: Gentoo with runit (not systemd); user tools come from grabbit, not Nix. Say which repo convention file to follow (`AGENTS.md`, `CLAUDE.md`), the test command, and "match the surrounding code style".
 
 Use this template. Write every heading; put `none` under one that doesn't apply, so a gap is a decision rather than an accident:
 

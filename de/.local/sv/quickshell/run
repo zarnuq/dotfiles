@@ -56,6 +56,10 @@ export QT_QPA_PLATFORM=wayland
 # it at an empty dir and it crash-loops on "could not find shell.qml". Pin it.
 export XDG_CONFIG_HOME="$HOME/.config"
 
+# grabbit's profile (agy for AiUsage, apps the launcher spawns by name). runsvdir is
+# started once and outlives logins, so its PATH can predate the profile: pin it here.
+case ":$PATH:" in *":$HOME/.local/share/grabbit/bin:"*) ;; *) export PATH="$HOME/.local/share/grabbit/bin:$PATH" ;; esac
+
 # Use the gtk3 platform theme so Qt's icon lookup follows the GTK icon theme
 # (Papirus-Dark) *and* its Adwaita symbolic fallback. Without this Qt only sees
 # hicolor, so freedesktop `*-symbolic` names used by SNI menus (e.g. blueman's

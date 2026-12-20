@@ -127,7 +127,7 @@ agent-desk browser shot [--full]              # only when the DOM can't answer (
 ## Obsidian / doc-works
 
 ```sh
-cd ~/Projects/doc-works && npm run build && npm run test:gui   # the suite (npm/node: ~/.nix-profile/bin)
+cd ~/Projects/doc-works && npm run build && npm run test:gui   # the suite (npm/node: Portage, /usr/bin)
 agent-desk obsidian --plugin-dir ~/Projects/doc-works          # manual use
 agent-desk obsidian-cli eval 'code=JSON.stringify([app.vault.adapter.basePath, app.vault.configDir, app.workspace.getActiveFile()?.path])'
 cp ~/Projects/doc-works/tests/fixtures/sample.docx ~/notes/doc-works-test/my-test.docx

@@ -53,7 +53,7 @@
     ],
     "defaultMode": "auto"
   },
-  "model": "claude-opus-4-6",
+  "model": "opus",
   "skillOverrides": {
     "anthropic-skills:resume-ats-optimizer": "off",
     "anthropic-skills:computer-use": "off",
@@ -180,7 +180,7 @@
       "### User-specific",
       "**Primary use of Claude Code**: personal dotfiles / desktop environment development (Gentoo, Wayland, quickshell, reach WM) — hobby/personal use",
       "**Trusted repo**: /home/miles/dotfiles (origin: github.com/zarnuq/dotfiles), public visibility — only this repo's own work is OK to push here; confidential/personal material is never cleared into it by visibility alone",
-      "**Org-specific CLIs**: None configured — repo-specific tools in routine use: `stow`, `doas` (elevation, no sudo), `emerge`/`nix`/`home-manager`, `qs` (quickshell IPC), zig toolchain",
+      "**Org-specific CLIs**: None configured — repo-specific tools in routine use: `stow`, `doas` (elevation, no sudo), `emerge`/`grabbit`, `qs` (quickshell IPC), zig toolchain",
       "Routine under /home/miles/dotfiles/ prefix: editing de/.config/**, tests/, .claude/skills/quickshell/**, stow/unstow operations, quickshell restart/reload commands"
     ]
   },

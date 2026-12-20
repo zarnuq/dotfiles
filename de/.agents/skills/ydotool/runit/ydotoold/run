@@ -14,7 +14,9 @@ fi
 
 mkdir -p /run/ydotoold
 chmod 0755 /run/ydotoold
-exec /home/miles/.nix-profile/bin/ydotoold \
+# ydotoold is grabbit's (the arch: environment), whose runner needs a real user's
+# namespaces: run it as miles, whose input group can open /dev/uinput.
+exec chpst -u miles:miles:input env HOME=/home/miles /home/miles/.local/share/grabbit/bin/ydotoold \
     --socket-path=/run/ydotoold/socket \
     --socket-own=1000:1000 \
     --socket-perm=0600

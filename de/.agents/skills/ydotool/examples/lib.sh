@@ -6,7 +6,7 @@ ui() { timeout 30 /usr/bin/python3 -W ignore "$skill_dir/scripts/ui.py" "$@"; }
 
 y() {
     YDOTOOL_SOCKET=${YDOTOOL_SOCKET:-/run/ydotoold/socket} \
-        /home/miles/.nix-profile/bin/ydotool "$@" >/dev/null
+        /home/miles/.local/share/grabbit/bin/ydotool "$@" >/dev/null
 }
 
 # key CODE... : tap a chord, e.g. `key 29 30` = Ctrl+A (press in order, release in reverse).

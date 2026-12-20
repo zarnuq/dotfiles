@@ -84,7 +84,7 @@ def write(path, text):
 
 
 def matugen_palette(image):
-    exe = shutil.which("matugen") or str(HOME / ".nix-profile/bin/matugen")
+    exe = shutil.which("matugen") or str(HOME / ".local/share/grabbit/bin/matugen")
     # --source-color-index: matugen otherwise prompts when an image yields
     # several candidate colours. --dry-run: render nothing, run no hooks.
     out = subprocess.run(

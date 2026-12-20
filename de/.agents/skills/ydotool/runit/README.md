@@ -22,7 +22,7 @@ Verify from Miles's shell without emitting input:
 
 ```sh
 export YDOTOOL_SOCKET=/run/ydotoold/socket
-/home/miles/.nix-profile/bin/ydotool debug
+/home/miles/.local/share/grabbit/bin/ydotool debug
 python3 ydotool/scripts/inspect_desktop.py
 ```
 

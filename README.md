@@ -32,12 +32,10 @@ cd ~
 git clone https://github.com/zarnuq/dotfiles.git
 cd dotfiles
 stow de
-home-manager switch --flake ~/.config/home-manager#miles
+grabbit sync        # user tools: ~/.config/grabbit/packages.yaml
 ```
 
-`stow -D de` removes the symlinks. The home-manager config is a flake, so plain
-`home-manager switch` has nothing to find — the `nixup` alias does a flake
-update plus a switch.
+`stow -D de` removes the symlinks.
 
 ### reach (window manager)
 

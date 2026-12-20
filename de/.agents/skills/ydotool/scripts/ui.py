@@ -17,7 +17,7 @@ import gi
 gi.require_version('Atspi', '2.0')
 from gi.repository import Atspi
 
-YDOTOOL = '/home/miles/.nix-profile/bin/ydotool'
+YDOTOOL = '/home/miles/.local/share/grabbit/bin/ydotool'
 # zq: measured pointer gain and window origin for a master/sole window on
 # eDP-1 below the 18 px bar; override per layout with the env knobs.
 SCALE = float(os.environ.get('YDOTOOL_SCALE', '2'))

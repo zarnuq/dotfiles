@@ -5,8 +5,8 @@ Personal dotfiles for a **Gentoo** desktop and laptop. This file holds only what
 ## Overview
 
 - Wayland stack on **reach**, a custom Zig river WM (dwl-like desktops, master/stack tiling, window rules). reach draws no bar: it publishes state on a socket and **quickshell** draws the whole desktop UI. Terminal **kitty**. Theme **Catppuccin Mocha, Mauve accent**, everywhere. UI is flat: `border-radius: 0` explicitly everywhere.
-- **GNU Stow** links `de/` into `$HOME`. Setup: clone, `stow de`, `home-manager switch --flake ~/.config/home-manager#miles`. `stow -D de` removes the links. Some `$HOME` dirs are unfolded (one link per item: `~/.agents`, `~/.local/bin`), so a new file there needs its link added by hand or a re-stow.
-- **Portage** first, **nix/home-manager** (a flake) second. Elevation is `doas`, with no `sudo` and no symlink. doas matches the command **as typed against the rule as written**: `permit nopass :wheel cmd poweroff` needs the bare `poweroff`, not `/usr/bin/poweroff`. Check any invocation with `doas -C /etc/doas.conf <cmd>`, which executes nothing.
+- **GNU Stow** links `de/` into `$HOME`. Setup: clone, `stow de`, `grabbit sync`. `stow -D de` removes the links. Some `$HOME` dirs are unfolded (one link per item: `~/.agents`, `~/.local/bin`), so a new file there needs its link added by hand or a re-stow.
+- **Portage** first, then **grabbit** (`~/Projects/grabbit`, config `~/.config/grabbit/packages.yaml`, stowed from `de/.config/grabbit` with its `grabbit.lock`): release binaries, npm/pypi/cargo tools, and Arch (with AUR) and Kali environments. Nix and home-manager were removed on 2026-12-20. Elevation is `doas`, with no `sudo` and no symlink. doas matches the command **as typed against the rule as written**: `permit nopass :wheel cmd poweroff` needs the bare `poweroff`, not `/usr/bin/poweroff`. Check any invocation with `doas -C /etc/doas.conf <cmd>`, which executes nothing.
 - **No polkit agent is possible:** polkit is built `-elogind -systemd`, so there is no active session and `allow_active=yes` defaults fail. Grant what's used with `/etc/polkit-1/rules.d/*.rules` returning `polkit.Result.YES` (currently `50-udisks-plugdev.rules` for the quickshell drives menu). quickshell is built `-policykit` for the same reason.
 - Previously Void Linux; no stale Void/dwl leftovers remain (cleared 2026-09-25). Add new finds here. rofi is gone: quickshell's launcher owns `Super+Space`.
 
@@ -30,11 +30,10 @@ tests/               quickshell lint and QML unit tests
 | reach WM: reload, monitor layouts, gamma, state socket, rules, binds | `de/.config/reach/CLAUDE.md` |
 | quickshell: features, conventions, component notes | `de/.config/quickshell/CLAUDE.md` (+ `music/`) |
 | theme-set palette switching and its consumers | `de/.config/theme/CLAUDE.md` |
-| nix / home-manager, the overlay pins, nix GL vs nvidia | `de/.config/home-manager/CLAUDE.md` |
 | PipeWire EQ sinks, `flip.sh` | `de/.config/pipewire/CLAUDE.md` |
 | MPD and mpd-mpris, media keys | `de/.config/mpd/CLAUDE.md` |
 | beets vs `~/mux` (who owns the music library) | `de/.config/beets/CLAUDE.md` |
-| zsh: zhimmer, the Ctrl+R unbinds, the nix login-shell fix | `de/.config/zsh/CLAUDE.md` |
+| zsh: zhimmer, the Ctrl+R unbinds, the login-shell PATH fix | `de/.config/zsh/CLAUDE.md` |
 | scripts (`flip.sh`, `svfzf`, `rebuild-kernel.sh` …) and runit services | `de/.local/CLAUDE.md` |
 | AI agent config: skills, libraries, zq, agents, settings.json | `de/.agents/CLAUDE.md` |
 | tests | `tests/CLAUDE.md` |

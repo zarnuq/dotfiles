@@ -1,6 +1,6 @@
 # GUI test recordings
 
-`wf-recorder` 0.6.0 is installed at `/home/miles/.nix-profile/bin/wf-recorder`.
+`wf-recorder` (Portage) is installed at `/usr/bin/wf-recorder`.
 `grim`, `slurp`, `ffmpeg`, `wl-copy`, and `wl-paste` are also installed.
 Recheck availability with the inspector; recording still requires access to
 the Wayland session and compositor capture support.
@@ -14,7 +14,7 @@ In one persistent shell, start a recording in a fresh artifact directory:
 
 ```sh
 artifact_dir=$(mktemp -d /tmp/ydotool-test.XXXXXX)
-/home/miles/.nix-profile/bin/wf-recorder -o eDP-1 \
+/usr/bin/wf-recorder -o eDP-1 \
   -f "$artifact_dir/test.mp4" >"$artifact_dir/recorder.log" 2>&1 &
 recording_pid=$!
 trap 'kill -INT "$recording_pid" 2>/dev/null || :; wait "$recording_pid" || :' EXIT

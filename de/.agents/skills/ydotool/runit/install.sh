@@ -11,7 +11,7 @@ if [ "$(id -u miles)" != 1000 ] || [ "$(id -g miles)" != 1000 ]; then
     exit 1
 fi
 for executable in /usr/bin/modprobe /usr/bin/sv /usr/bin/svlogd \
-    /home/miles/.nix-profile/bin/ydotool /home/miles/.nix-profile/bin/ydotoold; do
+    /home/miles/.local/share/grabbit/bin/ydotool /home/miles/.local/share/grabbit/bin/ydotoold; do
     if [ ! -x "$executable" ]; then
         echo "Missing executable: $executable" >&2
         exit 1
@@ -57,4 +57,4 @@ if ! /usr/bin/sv -w 10 up /service/ydotoold; then
 fi
 /usr/bin/sv status /service/ydotoold
 echo 'Installed and connected. Verify as miles with:'
-echo 'YDOTOOL_SOCKET=/run/ydotoold/socket /home/miles/.nix-profile/bin/ydotool debug'
+echo 'YDOTOOL_SOCKET=/run/ydotoold/socket /home/miles/.local/share/grabbit/bin/ydotool debug'
