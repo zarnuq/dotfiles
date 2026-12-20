@@ -53,7 +53,7 @@
     ],
     "defaultMode": "auto"
   },
-  "model": "claude-opus-4-6",
+  "model": "opus",
   "skillOverrides": {
     "anthropic-skills:resume-ats-optimizer": "off",
     "anthropic-skills:computer-use": "off",

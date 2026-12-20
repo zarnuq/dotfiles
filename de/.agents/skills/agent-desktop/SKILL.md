@@ -47,15 +47,31 @@ agent-desk key Ctrl+a BackSpace Return        # several chords in one call; --re
 agent-desk unclaim
 ```
 
-If each command runs in a fresh shell (Codex and similar), the exported token
-is lost between calls. Keep it in the private runtime dir and source it in
-every call:
+Each Bash tool call is a fresh shell, so the exported token is lost between
+calls. **Always** use the file-based pattern below — never `eval` alone:
 
 ```sh
-agent-desk claim my-task 120 > "$XDG_RUNTIME_DIR/agent-desk/my-task.claim"
-. "$XDG_RUNTIME_DIR/agent-desk/my-task.claim" && agent-desk key Ctrl+b
-. "$XDG_RUNTIME_DIR/agent-desk/my-task.claim" && agent-desk unclaim && rm "$XDG_RUNTIME_DIR/agent-desk/my-task.claim"
+# First call: claim and persist the token
+_cf="$XDG_RUNTIME_DIR/agent-desk/my-task.claim"
+agent-desk claim my-task 120 > "$_cf" && . "$_cf" && agent-desk browser open example.com
 ```
+
+```sh
+# Every later call: source the saved token
+_cf="$XDG_RUNTIME_DIR/agent-desk/my-task.claim"
+. "$_cf" && agent-desk key Ctrl+b
+```
+
+```sh
+# Cleanup
+_cf="$XDG_RUNTIME_DIR/agent-desk/my-task.claim"
+. "$_cf" && agent-desk unclaim && rm "$_cf"
+```
+
+**Never retry `claim` when it fails with "claimed by …".** You already hold
+it and lost the token: source the claim file instead. Never kill the
+desktop's own `wayvnc` processes: one is the input server, and losing it
+leaves the desktop unhealthy until `stop` and `start`.
 
 Also: `focus ID`, `close ID`, `geometry ID X Y W H`, `scroll down 3`,
 `drag X1 Y1 X2 Y2`, `key --down/--up`, `release`, `shot --window ID` /
