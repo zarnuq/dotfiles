@@ -281,7 +281,9 @@ def host_has_viewer():
         return True  # no host Reach to ask: nothing to repair
     if not isinstance(state, dict):
         return True
-    return any(w.get('title', '').encode() == VIEWER_TITLE for w in state.get('windows', []))
+    # Reach's state lists no windows, only each output's focused title; a new
+    # viewer takes focus, so that is where a delivered map shows up.
+    return any(o.get('title', '').encode() == VIEWER_TITLE for o in state.get('outputs', []))
 
 
 def remap_viewer():
@@ -335,11 +337,13 @@ def ensure_viewer_shown(timeout=6):
     # gets it through. Upgrade path: fix the lost map in river's XWM.
     deadline = time.monotonic() + timeout
     settle = time.monotonic() + 1.5
+    remapped = False
     while time.monotonic() < deadline:
         if host_has_viewer():
             return
-        if time.monotonic() > settle and remap_viewer():
-            settle = time.monotonic() + 1
+        # One remap only: repeating it flashes the window on and off.
+        if not remapped and time.monotonic() > settle:
+            remapped = remap_viewer()
         time.sleep(.2)
     raise RuntimeError('viewer started but the host desktop never showed its window')
 
