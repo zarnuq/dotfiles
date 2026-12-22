@@ -1,6 +1,6 @@
 # Custom scripts and runit user services
 
-Loaded when working in this directory. Moved out of the root `CLAUDE.md`, which keeps only an index.
+Loaded when working in this directory.
 
 ## Custom Scripts (`de/.local/bin/`)
 

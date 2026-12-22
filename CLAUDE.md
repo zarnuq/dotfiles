@@ -23,6 +23,11 @@ tests/               quickshell lint and QML unit tests
 .claude/skills/      project skills: `quickshell`
 ```
 
+READMEs are the human docs: the root `README.md` (gallery, app list, install) links to
+`de/.config/reach/README.md` (install, monitor switching) and `de/.config/quickshell/README.md`
+(structure, tests). Keep them short and update them when those steps change; agent-only
+detail belongs in the CLAUDE.md files.
+
 ## Where the details are (nested `CLAUDE.md`, loaded on demand)
 
 | Area | File |

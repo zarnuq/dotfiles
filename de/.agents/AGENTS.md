@@ -32,7 +32,7 @@ During tool runs, report phase changes or blockers. End with `Needs you: <action
 - Delegate independent, bounded work when the result is cheap to verify. Give the worker its goal, constraints and check. Verify its evidence. Keep design, debugging and short reads in the main session.
 
 ## Machine
-Gentoo, zsh, Wayland (reach and quickshell), runit. Use Portage first, then Nix/home-manager. Keep installed tools in @world with `emerge --noreplace`. NetworkManager owns resolv.conf and VPN imports. Give paste-ready zsh commands with all required flags. Use a one-liner when asked.
+Gentoo, zsh, Wayland (reach and quickshell), runit. Use Portage first, then grabbit (`~/.config/grabbit/packages.yaml`). Keep installed tools in @world with `emerge --noreplace`. NetworkManager owns resolv.conf and VPN imports. Give paste-ready zsh commands with all required flags. Use a one-liner when asked.
 
 ## Coding (zq core)
 - Trace the actual entry point and callers. Prefer existing code, stdlib or native features. Make the smallest complete change. Preserve validation, accessibility, data integrity and existing caller behavior.

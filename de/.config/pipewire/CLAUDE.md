@@ -1,6 +1,6 @@
 # Audio: PipeWire + WirePlumber
 
-Loaded when working in this directory. Moved out of the root `CLAUDE.md`, which keeps only an index.
+Loaded when working in this directory.
 
 **Config:** `de/.config/pipewire/` + `de/.config/wireplumber/`. PipeWire/WirePlumber/pipewire-pulse run as runit user services.
 

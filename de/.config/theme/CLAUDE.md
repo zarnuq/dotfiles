@@ -1,6 +1,6 @@
 # Palette switching (`theme-set`)
 
-Loaded when working in this directory. Moved out of the root `CLAUDE.md`, which keeps only an index.
+Loaded when working in this directory.
 
 Omarchy's pattern, with matugen as the palette source: one palette in Catppuccin key names, rendered into generated files under `~/.local/state/theme/` that app configs include. Nothing generated lands in git (except via the gitignored btop file below).
 

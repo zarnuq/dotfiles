@@ -62,7 +62,8 @@ Singleton {
         var msg = now.running !== was.running ? (now.running ? "Started" : "Stopped")
                 : now.running && now.paused !== was.paused ? (now.paused ? (root.status.manual ? "Paused, you have control" : "Paused") : "Resumed")
                 : "";
-        if (msg) root.announce(msg);
+        // The open panel already shows the change; a card under it said it twice.
+        if (msg && !root.panelOpen) root.announce(msg);
     }
 
     // The notification carries the panel's buttons for the new state. notify-send
@@ -74,7 +75,7 @@ Singleton {
             : ["-A", "view=View", "-A", "control=Control",
                "-A", root.status.paused ? "resume=Resume" : "pause=Pause", "-A", "stop=Stop"];
         Quickshell.execDetached(["sh", "-c",
-            'exe=$0 m=$1; shift\nk=$(notify-send -a "Agent desktop" "$@" "Agent desktop" "$m")\n'
+            'exe=$0 m=$1; shift\nk=$(notify-send -a "Agent desktop" "$@" "$m")\n'
             + 'case $k in\n'
             + '  view) exec "$exe" view ;;\n'
             + '  control) exec "$exe" view --control ;;\n'

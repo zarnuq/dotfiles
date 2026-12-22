@@ -9,7 +9,7 @@ For app/plugin GUI tests that should leave Miles's work alone, use
 [agent-desktop](../agent-desktop/SKILL.md). Use this host-input workflow only
 when the task explicitly requires his existing desktop.
 
-Machine-specific: River 0.4.8 with the Reach window manager, Quickshell shell, Nix ydotool 1.0.4, runit (not systemd). Do not substitute `riverctl`, Sway, Hyprland or X11 tools.
+Machine-specific: River 0.4.8 with the Reach window manager, Quickshell shell, ydotool from grabbit's arch environment, runit (not systemd). Do not substitute `riverctl`, Sway, Hyprland or X11 tools.
 
 ## Readiness
 
@@ -18,7 +18,7 @@ python3 <skill-dir>/scripts/inspect_desktop.py          # binaries, uinput, sock
 python3 <skill-dir>/scripts/inspect_desktop.py --state  # one Reach snapshot: outputs, desktops, titles, "mod"
 ```
 
-`connected_socket` in the report is the authority; export it as `YDOTOOL_SOCKET` (normally `/run/ydotoold/socket`, from the [runit service](runit/README.md)). Call `/home/miles/.local/share/grabbit/bin/ydotool` by absolute path; agent shells can lack Nix on PATH. If the inspector fails, report the missing device, socket or permission and stop sending input. Starting daemons, loading uinput and changing permissions are setup work the user must ask for.
+`connected_socket` in the report is the authority; export it as `YDOTOOL_SOCKET` (normally `/run/ydotoold/socket`, from the [runit service](runit/README.md)). Call `/home/miles/.local/share/grabbit/bin/ydotool` by absolute path; agent shells can lack grabbit's bin dir on PATH. If the inspector fails, report the missing device, socket or permission and stop sending input. Starting daemons, loading uinput and changing permissions are setup work the user must ask for.
 
 ## Choose how to navigate
 

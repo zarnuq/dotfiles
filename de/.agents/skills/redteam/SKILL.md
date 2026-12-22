@@ -1,6 +1,6 @@
 ---
 name: redteam
-description: Router to the pentest and red-team skill library in ~/.agents/redteam (115 playbooks, not registered as skills). Use for HackTheBox boxes and authorized client engagements, i.e. technique guidance for recon, web, AD/Windows, Linux privesc and pivoting, pwn/reverse, crypto and cracking, forensics, mobile, plus methodology, operator mindset and the client report format.
+description: Router to the pentest and red-team skill library in ~/.agents/redteam (107 playbooks, not registered as skills). Use for HackTheBox boxes and authorized client engagements, i.e. technique guidance for recon, web, AD/Windows, Linux privesc and pivoting, pwn/reverse, crypto and cracking, forensics, mobile, plus methodology, operator mindset and the client report format.
 ---
 
 # Red-team and pentest library router
