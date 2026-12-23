@@ -7,25 +7,9 @@ import QtQuick
 Singleton {
     id: root
 
-    property bool panelOpen: false
-    // Output name the panel opens on. Latched at open so it doesn't chase the
-    // pointer while the panel is up.
-    property string panelScreen: ""
-
-    /// Open on `name`, or on the selected (focused) output when it's "".
-    function openPanel(name): void {
-        if (!name) {
-            var all = Quickshell.screens;
-            for (var i = 0; i < all.length; i++)
-                if (Reach.selected(all[i].name)) { name = all[i].name; break; }
-        }
-        root.panelScreen = name || "";
-        root.panelOpen = true;
-    }
-
-    function togglePanel(name): void {
-        if (root.panelOpen) root.panelOpen = false;
-        else root.openPanel(name);
+    /// The pane is one window per runtime (it exits at once if already open).
+    function openPane(): void {
+        Quickshell.execDetached([root.executable, "pane"]);
     }
 
     readonly property var stopped: ({ running: false, paused: false, manual: false, windows: [] })
@@ -33,13 +17,48 @@ Singleton {
     property string error: ""
     readonly property string readError: "Cannot read desktop status"
     readonly property string runtimePath: Quickshell.env("AGENT_DESK_RUNTIME") || Config.runtimeDir + "/agent-desk"
-    readonly property string executable: Quickshell.env("AGENT_DESK_COMMAND") || Quickshell.env("HOME") + "/.local/bin/agent-desk"
+    // grabbit installs it (zarnuq/agent-desk); the shell's PATH may lack grabbit's bin.
+    readonly property string executable: Quickshell.env("AGENT_DESK_COMMAND") || Quickshell.env("HOME") + "/.local/share/grabbit/bin/agent-desk"
 
     function run(args): void {
         if (action.running) return;
         root.error = "";
         action.command = [root.executable].concat(args);
         action.running = true;
+    }
+
+    /// Close one of its windows as the person (the bar's ×). AGENT_DESK_AS_USER
+    /// is what the pane's runner sends: the supervisor takes close from the user
+    /// even while the agent has claimed the desktop, and logs it as "you".
+    /// Detached, one process per click, so a second × right after the first
+    /// isn't dropped; a failure (window already gone, desktop stopped) comes
+    /// back as a notification. The id is marked `closing` at once so the bar
+    /// can dim it before the status file catches up.
+    function closeWindow(id): void {
+        var c = Object.assign({}, root.closing);
+        c[id] = Date.now();
+        root.closing = c;
+        Quickshell.execDetached(["sh", "-c",
+            'out=$(env -u AGENT_DESK_CLAIM AGENT_DESK_AS_USER=1 "$0" close "$1" 2>&1) || '
+            + 'notify-send -a "Agent desktop" -- "Close failed" "$out"',
+            root.executable, String(id)]);
+    }
+
+    // id -> when its close was asked. Dropped once the window leaves the
+    // status, or after 5 s (an app that asked to confirm, or refused).
+    property var closing: ({})
+    Timer {
+        interval: 1000
+        repeat: true
+        running: Object.keys(root.closing).length > 0
+        onTriggered: {
+            var live = (root.status.windows || []).map(w => String(w.id));
+            var c = {};
+            for (var id in root.closing)
+                if (live.indexOf(id) !== -1 && Date.now() - root.closing[id] < 5000)
+                    c[id] = root.closing[id];
+            root.closing = c;
+        }
     }
 
     // Start/stop/pause go out as notifications, so they pop up and land in the
@@ -62,11 +81,10 @@ Singleton {
         var msg = now.running !== was.running ? (now.running ? "Started" : "Stopped")
                 : now.running && now.paused !== was.paused ? (now.paused ? (root.status.manual ? "Paused, you have control" : "Paused") : "Resumed")
                 : "";
-        // The open panel already shows the change; a card under it said it twice.
-        if (msg && !root.panelOpen) root.announce(msg);
+        if (msg) root.announce(msg);
     }
 
-    // The notification carries the panel's buttons for the new state. notify-send
+    // The notification carries the pane's controls for the new state. notify-send
     // -A waits for the card to close and prints the chosen action's name, which
     // maps to agent-desk's arguments; dismissing or expiring prints nothing.
     // Detached, so a card left up doesn't hold anything in the shell.
@@ -77,7 +95,7 @@ Singleton {
         Quickshell.execDetached(["sh", "-c",
             'exe=$0 m=$1; shift\nk=$(notify-send -a "Agent desktop" "$@" "$m")\n'
             + 'case $k in\n'
-            + '  view) exec "$exe" view ;;\n'
+            + '  view) exec "$exe" pane ;;\n'
             + '  control) exec "$exe" view --control ;;\n'
             + '  start|stop|pause|resume) exec "$exe" "$k" ;;\n'
             + 'esac',

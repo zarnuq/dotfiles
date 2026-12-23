@@ -1,10 +1,17 @@
 # Written by grabbit. `grabbit update` bumps versions.
 
+[agent-desk]
+version = "main-9043597"
+spec = "bdf0bd52e9f2504d9c7666b17fdff5633fedd915da3bc526181266435f6cbf8c"
+url = "https://github.com/zarnuq/agent-desk/archive/9043597d823c9330a8644b3f9e9ecb3669ca5ddd.tar.gz"
+hash = "sha256:77d9ca9ce216ff4ad722e1c422018ef6d7d2b1886eef024e02fa3752cc12a6a3"
+source = "github"
+
 [agy]
-version = "1.6.1"
+version = "1.6.3"
 spec = "2c3107c81a0905d1f6dba41c57e176d7b8456c11d25549249669a0e290129079"
-url = "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.1-5833254750781440/linux-x64/cli_linux_x64.tar.gz"
-hash = "sha512:30b9f46b8d3574f6b264ea4599d98ef026e32b46e0bcb1605221d8e2796968adf7ab5e5fafefde73719bca5fc3cc481fdc2716061d0463c76961533e3ebcf2c0"
+url = "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.3-6436761342181376/linux-x64/cli_linux_x64.tar.gz"
+hash = "sha512:f54007ef7aaafea36535459780c4450f86bf37c402503a87d880363645400eab63fda19fcf2deb55e451bbf901968ece1590e648a91e43be3ac072314ce1104f"
 source = "feed"
 
 [ansible]
@@ -13,35 +20,35 @@ spec = "8b908d01d4439ce7ad582233e3d465c3acb1c2b12afc4af7eb07c70a7aa27eb4"
 source = "pypi"
 
 [claude]
-version = "2.1.353"
+version = "2.1.357"
 spec = "71048f72b66141896edaac5e2a89ad465211bab071d8ef1801841a85d8ade7cc"
-url = "https://downloads.claude.ai/claude-code-releases/2.1.353/linux-x64/claude"
-hash = "sha256:6c8bbf41f69362e84ab62bfc261cd6d191de8c8c004fe4c4a93774e4c08df399"
+url = "https://downloads.claude.ai/claude-code-releases/2.1.357/linux-x64/claude"
+hash = "sha256:13a0a73b1ffac5dd027d6ae91715fe2d23f5c64d6a48ddf70b7012f9ece5dc62"
 source = "feed"
 
 [codex]
-version = "rust-v0.179.0"
+version = "rust-v0.180.0"
 spec = "2e4c4a3c1f4bade1a581bca991ce2ce651c40372477a06a4fe98b66eae2d7e57"
-url = "https://github.com/openai/codex/releases/download/rust-v0.179.0/codex-package-x86_64-unknown-linux-musl.tar.gz"
-hash = "sha256:415bdd1152999b6d54c36986fb8f0b6fcf0ed6dfd1fdeab6f3137273cf1eb3cf"
+url = "https://github.com/openai/codex/releases/download/rust-v0.180.0/codex-package-x86_64-unknown-linux-musl.tar.gz"
+hash = "sha256:2cb8bcc392ab7d5a18e767bbd7350fbd88d499ada25d6ba7baaf33dc10b70cb2"
 source = "github"
 
 [kiro]
-version = "1.7.61"
+version = "1.7.76"
 spec = "f555016519de50df81c29b534765a10151a73f4efc1084a79eb2542145907cad"
-url = "https://prod.download.desktop.kiro.dev/releases/stable/linux-x64/signed/1.7.61/tar/kiro-ide-1.7.61-stable-linux-x64.tar.gz"
-hash = "sha256:eba7f51ac73a118dfc88e6ae8cdaa28042efda32ca5be11d74f41759d1e161bb"
+url = "https://prod.download.desktop.kiro.dev/releases/stable/linux-x64/signed/1.7.76/tar/kiro-ide-1.7.76-stable-linux-x64.tar.gz"
+hash = "sha256:3b895259ab13bef27fb474a5148c98db0ac5decd1ed130b4d1aa68633465b676"
 source = "feed"
 
 [opencode]
-version = "v2.6.6"
+version = "v2.6.7"
 spec = "4aa11387a930b2310293bc59fff589d6228918709a8443eabb5064316361ab79"
-url = "https://github.com/anomalyco/opencode/releases/download/v2.6.6/opencode-linux-x64.tar.gz"
-hash = "sha256:66c939505a2f03124afbe472501be419ab12c41458563ae09932c8bc6aa5072e"
+url = "https://github.com/anomalyco/opencode/releases/download/v2.6.7/opencode-linux-x64.tar.gz"
+hash = "sha256:528ca8f31e1260ac12e3a1898227637fec5254fd0286f0b56dbe740b8ba87217"
 source = "github"
 
 [openstack]
-version = "10.7.0"
+version = "10.8.0"
 spec = "d4025af8e2c47c7b4f4919241969af42a43aa2d390e37b068f3f1098b0882d8c"
 source = "pypi"
 
@@ -54,12 +61,12 @@ dest = "/home/miles/.local/share/Steam/compatibilitytools.d/GE-Proton"
 source = "github"
 
 [python]
-version = "c974c114-bf14fa22"
+version = "c974c114-c9b28132"
 spec = "6ecd895f63b9a84bcb202558e101dd3b7df812b7edd618ccf80e61924a775fd8"
-pins = ["aiohappyeyeballs==2.7.1", "aiohttp==3.14.5", "aiosignal==1.4.0", "angr-data==0.3.0", "angr==10.0.9", "anyio==4.16.0", "archinfo==10.0.9", "arpy==1.1.1", "asn1crypto==1.5.1", "attrs==26.1.0", "bcrypt==5.1.0", "beautifulsoup4==4.15.0", "bitarray==3.13.0", "bitstring==4.4.0", "blinker==1.9.0", "cachetools==8.0.5", "capstone==5.0.9", "cart==1.2.3", "certifi==2026.11.20", "cffi==2.1.1", "charset-normalizer==3.5.3", "cle==10.0.9", "click-plugins==1.1.1.2", "click==8.5.1", "colorama==0.4.6", "colored-traceback==0.4.2", "cryptography==51.0.1", "cxxheaderparser==2.2.0", "distlib==0.4.5", "dnspython==2.9.2", "filelock==4.7.0", "Flask==3.1.3", "frozenlist==1.8.0", "gitdb==4.0.12", "GitPython==3.2.1", "gmpy2==2.3.2", "h11==0.16.0", "httpcore==1.0.9", "httpx==0.29.0", "idna==3.22", "impacket==0.13.1", "intervaltree==3.2.1", "invoke==3.0.3", "itsdangerous==2.2.0", "Jinja2==3.1.6", "jmespath==1.1.0", "jsonschema-specifications==2025.9.1", "jsonschema==4.26.0", "ldap3==2.9.1", "ldapdomaindump==0.10.0", "lmdb==3.0.0", "lxml==6.2.1", "Mako==1.4.3", "markdown-it-py==4.4.0", "MarkupSafe==3.0.4", "mdurl==0.1.2", "minidump==0.0.24", "mpmath==1.3.0", "msgspec==0.23.0", "mulpyplexer==0.9", "multidict==7.3.0", "netaddr==1.3.0", "networkx==3.7", "numpy==2.5.5", "opencv-python==5.1.0.95", "packaging==26.4", "paramiko==5.1.0", "passlib==1.9.6", "pefile==2024.8.26", "platformdirs==4.16.0", "plumbum==2.0.2", "propcache==0.5.4", "protobuf==7.37.1", "psutil==7.2.2", "pwntools==4.15.1", "pyasn1==0.6.5", "pyasn1_modules==0.4.2", "pycdlib==1.23.0", "pycparser==3.12", "pycryptodome==4.8.0", "pycryptodomex==3.24.2", "pydemumble==0.1.3", "pyelftools==0.33", "Pygments==2.21.0", "pymongo==4.20.3", "PyNaCl==1.6.2", "pyOpenSSL==26.5.1", "pypcode==4.1.0", "pyserial==3.5", "PySocks==1.7.1", "pyspnego==0.13.0", "python-dateutil==4.0.0", "python-discovery==1.9.15", "python-nmap==0.7.1", "pyvex==10.0.9", "pywinrm==0.5.0", "pyxbe==1.0.4", "pyxdia==0.1.1", "PyYAML==6.0.5", "referencing==0.37.0", "requests-file==3.0.1", "requests==2.34.2", "requests_ntlm==1.3.0", "rich==15.0.0", "ROPGadget==7.7", "rpds-py==2026.9.1", "rpyc==6.0.2", "scapy==2.8.0", "shodan==1.31.0", "six==1.17.0", "smmap==5.0.3", "sortedcontainers==2.4.0", "soupsieve==4.1.6", "sympy==1.14.0", "tabulate==0.10.0", "termcolor==3.4.0", "tibs==0.5.7", "tldextract==5.4.0", "typing_extensions==4.16.0", "tzdata==2026.6", "uefi_firmware==1.17", "unicorn==2.1.4", "unix-ar==0.2.1", "urllib3==2.8.1", "virtualenv==21.19.0", "websocket-client==1.9.2", "Werkzeug==3.1.9", "xlsxwriter==3.3.7", "xmljson==0.2.1", "xmltodict==1.1.1", "yarl==1.25.1", "z3-solver==5.5.0.0", "zstandard==0.26.0"]
+pins = ["aiohappyeyeballs==2.7.1", "aiohttp==3.14.5", "aiosignal==1.4.0", "angr-data==0.3.0", "angr==10.0.9", "anyio==4.16.0", "archinfo==10.0.9", "arpy==1.1.1", "asn1crypto==1.5.1", "attrs==26.1.0", "bcrypt==5.1.0", "beautifulsoup4==4.15.0", "bitarray==3.13.0", "bitstring==4.4.0", "blinker==1.9.0", "cachetools==8.0.5", "capstone==5.0.9", "cart==1.2.3", "certifi==2026.11.20", "cffi==2.1.1", "charset-normalizer==3.5.3", "cle==10.0.9", "click-plugins==1.1.1.2", "click==8.5.1", "colorama==0.4.6", "colored-traceback==0.4.2", "cryptography==51.0.1", "cxxheaderparser==2.2.0", "distlib==0.4.5", "dnspython==2.9.2", "filelock==4.7.0", "Flask==3.1.3", "frozenlist==1.8.0", "gitdb==4.0.12", "GitPython==3.2.1", "gmpy2==2.3.2", "h11==0.16.0", "httpcore==1.0.9", "httpx==0.29.0", "idna==3.22", "impacket==0.13.1", "intervaltree==3.2.1", "invoke==3.0.3", "itsdangerous==2.2.0", "Jinja2==3.1.6", "jmespath==1.1.0", "jsonschema-specifications==2025.9.1", "jsonschema==4.26.0", "ldap3==2.9.1", "ldapdomaindump==0.10.0", "lmdb==3.0.0", "lxml==6.2.1", "Mako==1.4.3", "markdown-it-py==4.4.0", "MarkupSafe==3.0.4", "mdurl==0.1.2", "minidump==0.0.24", "mpmath==1.3.0", "msgspec==0.23.0", "mulpyplexer==0.9", "multidict==7.3.0", "netaddr==1.3.0", "networkx==3.7", "numpy==2.5.5", "opencv-python==5.1.0.95", "packaging==26.4", "paramiko==5.1.0", "passlib==1.9.6", "pefile==2024.8.26", "platformdirs==4.16.0", "plumbum==2.0.2", "propcache==0.5.4", "protobuf==7.37.1", "psutil==7.2.2", "pwntools==4.15.1", "pyasn1==0.6.5", "pyasn1_modules==0.4.2", "pycdlib==1.23.0", "pycparser==3.12", "pycryptodome==4.8.0", "pycryptodomex==3.24.2", "pydemumble==0.1.3", "pyelftools==0.33", "Pygments==2.21.1", "pymongo==4.20.3", "PyNaCl==1.6.2", "pyOpenSSL==26.5.1", "pypcode==4.1.0", "pyserial==3.5", "PySocks==1.7.1", "pyspnego==0.13.0", "python-dateutil==4.0.0", "python-discovery==1.9.15", "python-nmap==0.7.1", "pyvex==10.0.9", "pywinrm==0.5.0", "pyxbe==1.0.4", "pyxdia==0.1.1", "PyYAML==6.0.5", "referencing==0.37.0", "requests-file==3.0.1", "requests==2.34.2", "requests_ntlm==1.3.0", "rich==15.0.0", "ROPGadget==7.7", "rpds-py==2026.9.1", "rpyc==6.0.2", "scapy==2.8.0", "shodan==1.31.0", "six==1.17.0", "smmap==5.0.3", "sortedcontainers==2.4.0", "soupsieve==4.1.6", "sympy==1.14.0", "tabulate==0.10.0", "termcolor==3.4.0", "tibs==0.5.7", "tldextract==5.4.0", "typing_extensions==4.16.0", "tzdata==2026.6", "uefi_firmware==1.17", "unicorn==2.1.4", "unix-ar==0.2.1", "urllib3==2.8.1", "virtualenv==21.19.0", "websocket-client==1.9.2", "Werkzeug==3.1.9", "xlsxwriter==3.3.7", "xmljson==0.2.1", "xmltodict==1.1.1", "yarl==1.25.1", "z3-solver==5.5.0.0", "zstandard==0.26.0"]
 source = "pypi"
 
 [vibe]
-version = "3.2.7"
+version = "3.2.8"
 spec = "c810ca53d611383625d1c658503b231e50bb706aa559168ca68507e69c97e3f8"
 source = "pypi"

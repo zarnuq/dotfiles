@@ -148,13 +148,13 @@ check the reported actual dimensions, because an app can impose minimum sizes.
 Fastest: the repo's suite, which does everything below for docx, xlsx and pptx.
 
 ```sh
-cd ~/Projects/doc-works && npm run build && npm run test:gui
+cd ~/Projects/DocWorks && npm run build && npm run test:gui
 ```
 
 By hand:
 
 ```sh
-agent-desk obsidian --plugin-dir ~/Projects/doc-works
+agent-desk obsidian --plugin-dir ~/Projects/DocWorks
 agent-desk obsidian-cli eval 'code=JSON.stringify({vault:app.vault.adapter.basePath,file:app.workspace.getActiveFile()?.path,view:app.workspace.activeLeaf.view.getViewType(),plugin:app.plugins.plugins["doc-works"]?.manifest.version})'
 ```
 
@@ -167,7 +167,7 @@ Copy a fixture into the scratch folder, then open it through the GUI (the
 user's quick switcher is disabled):
 
 ```sh
-mkdir -p ~/notes/doc-works-test/agent && cp ~/Projects/doc-works/tests/fixtures/sample.docx ~/notes/doc-works-test/agent/
+mkdir -p ~/notes/doc-works-test/agent && cp ~/Projects/DocWorks/tests/fixtures/sample.docx ~/notes/doc-works-test/agent/
 agent-desk obsidian-reveal doc-works-test/agent/sample.docx   # prints X Y
 agent-desk move X Y && agent-desk click left
 agent-desk wait-idle && agent-desk shot /tmp/doc-works-before.png
@@ -381,7 +381,7 @@ signals to refresh the test desktop.
 ## Re-run the real-app smoke test
 
 ```sh
-/usr/bin/python3 ~/dotfiles/tests/agent-desktop/smoke.py
+cd ~/Projects/agent-desk && cargo build --release && python3 tests/smoke.py
 ```
 
 It requires an already-running, unpaused desktop. It launches a GTK test app,
@@ -410,7 +410,7 @@ exercise the particular app feature requested by the user.
 | Wrong private window gets input | Rediscover IDs, focus the target, verify active file/state |
 | No Obsidian AT-SPI tree | Use `obsidian-cli`; this is expected for the tested Electron build |
 | Reach socket does not appear | Runtime `river.log`; confirm the agent-capable checkout build |
-| Private WayVNC helper is missing | Run `python3 ~/.local/share/agent-desk/build-wayvnc.py` |
+| Private WayVNC helper is missing | Run `python3 ~/Projects/agent-desk/scripts/build-wayvnc.py` |
 | Viewer fails to open | Runtime `viewer.log`; verify the host session used to start the supervisor is still valid |
 | Shell badge is absent | Check the Agent desktop feature and Quickshell reload; the core works without the widget |
 

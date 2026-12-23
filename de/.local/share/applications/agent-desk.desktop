@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Agent desktop
+GenericName=Agent desktop viewer
+Comment=Watch, take over and run apps on the private agent desktop
+Exec=/home/miles/.local/share/grabbit/bin/agent-desk pane
+Icon=preferences-desktop-remote-desktop
+Terminal=false
+Categories=Utility;
+StartupWMClass=agent-desk-pane

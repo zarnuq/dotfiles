@@ -11,11 +11,12 @@
 # Quote versions and anything that looks like a number or yes/no.
 
 github:
-  codex: { src: openai/codex, asset: codex-package-x86_64-unknown-linux-musl.tar.gz, bin: { codex: bin/codex } }   # the full package: codex refuses to run as a bare binary
+  codex: { src: openai/codex, asset: codex-package-x86_64-unknown-linux-musl.tar.gz, bin: { codex: bin/codex } }
   opencode: sst/opencode
+  # grabbit: zarnuq/grabbit   # updates itself; uncomment once a release newer than v0.1.0-2 is out (that one can't read this file)
+  agent-desk: { src: zarnuq/agent-desk, ref: main, build: "cargo build --release --locked && cp target/release/agent-desk $OUT/" }   # CLI, supervisor and `agent-desk pane`
 
-  # Steam compatibility tool, not a command: dest links it where Steam looks (a fixed folder
-  # name, so each update replaces it; pick "GE-Proton" in a game's compatibility settings).
+
   proton-ge:
     src: GloriousEggroll/proton-ge-custom
     asset: x86_64.tar.gz
@@ -96,6 +97,11 @@ arch:                     # the arch module: backend pacman, archlinux:base, a m
     qt6-declarative: { bin: { qmlls: qmlls6 } }   # qmlls (Arch names it qmlls6)
     aur/python-opcua-asyncio:   # asyncua: OPC UA tools (uals, uaclient, ...)
     libreoffice:
+    steam:   # games: [multilib] and the Vulkan driver pick come from grabbit; NVIDIA is the host driver
+    prismlauncher:
+    jre21-openjdk:   # Minecraft 1.20.5-1.21 (ATM10)
+    jre25-openjdk:   # newer Minecraft, GTNH
+    rbw:
 
 kali:                     # the kali module: kali-last-release, the kali-last-snapshot source, kali-menu
   recommends: false   # hard Depends only
@@ -169,6 +175,3 @@ kali:                     # the kali module: kali-last-release, the kali-last-sn
     steghide:
     stegseek:
     libimage-exiftool-perl: { testcmd: exiftool -ver }
-
-void:                     # the void module; add packages here, then grabbit sync
-  packages:

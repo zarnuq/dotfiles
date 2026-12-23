@@ -52,17 +52,103 @@ Row {
     // Activity blocks: shown only while something is running, like REC.
     // Config.on() comes first in each binding so a feature that's off never
     // builds its singleton (AgentDesktopState polls its status file).
-    Block {
+    // The agent desktop: badge, then its open windows (status.json's `windows`,
+    // the same shape as reach's socket, so the taskbar's AppGlyph draws them).
+    // Badge or a window's name opens the pane; × (or a middle click) closes the
+    // window as the user, which the supervisor allows even while the agent holds
+    // the desktop, and which is how a terminal with no close button of its own
+    // goes away.
+    Row {
+        id: agent
         readonly property bool on: Config.on("agentDesktop") && AgentDesktopState.status.running
         readonly property bool paused: on && AgentDesktopState.status.paused
+        readonly property var wins: on ? (AgentDesktopState.status.windows || []).slice().sort((a, b) => a.id - b.id) : []
         visible: on
-        text: !on ? "" : paused ? "󰚩 AI paused"
-                    : "󰚩 AI · " + (AgentDesktopState.status.windows || []).length
-        color: paused ? Theme.peach : Theme.green
-        MouseArea {
-            anchors.fill: parent
-            onClicked: AgentDesktopState.togglePanel(root.screenName)
+        anchors.verticalCenter: parent.verticalCenter
+        height: parent.height
+
+        Txt {
+            anchors.verticalCenter: parent.verticalCenter
+            text: agent.paused ? "󰚩 AI paused" : "󰚩 AI"
+            color: agent.paused ? Theme.peach : Theme.green
+            font.pixelSize: root.fontSize
+            rightPadding: Config.s(4)
+            MouseArea {
+                anchors.fill: parent
+                onClicked: AgentDesktopState.openPane()
+            }
         }
+
+        Repeater {
+            // zq: a plain array model rebuilds every chip on each status write
+            // (at most once a second, only when something changed). Fine for a
+            // handful of windows; a ListModel keyed by id if it ever flickers.
+            model: agent.wins
+
+            Rectangle {
+                id: chip
+                required property var modelData
+                readonly property color fg: chip.modelData.focused ? Theme.text : Theme.overlay1
+
+                width: chipRow.implicitWidth
+                height: agent.height
+                color: hover.containsMouse ? Theme.surface0 : "transparent"
+                // Dimmed from the click until the window is gone (or 5 s pass).
+                opacity: AgentDesktopState.closing[chip.modelData.id] !== undefined ? 0.35 : 1
+
+                MouseArea {
+                    id: hover
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    acceptedButtons: Qt.LeftButton | Qt.MiddleButton
+                    onClicked: mouse => {
+                        if (mouse.button === Qt.MiddleButton)
+                            AgentDesktopState.closeWindow(chip.modelData.id);
+                        else
+                            AgentDesktopState.openPane();
+                    }
+                }
+
+                Row {
+                    id: chipRow
+                    anchors.verticalCenter: parent.verticalCenter
+                    leftPadding: Config.s(4)
+                    spacing: Config.s(4)
+
+                    AppGlyph {
+                        anchors.verticalCenter: parent.verticalCenter
+                        win: chip.modelData
+                        fg: chip.fg
+                        size: root.trayIconSize
+                    }
+                    Txt {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: Math.min(implicitWidth, Config.s(120))
+                        text: chip.modelData.title || chip.modelData.appId || ("window " + chip.modelData.id)
+                        color: chip.fg
+                        font.pixelSize: root.fontSize
+                        elide: Text.ElideRight
+                    }
+                    Txt {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "×"
+                        color: closeArea.containsMouse ? Theme.red : Theme.overlay0
+                        font.pixelSize: root.fontSize
+                        rightPadding: Config.s(4)
+                        MouseArea {
+                            id: closeArea
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            onClicked: AgentDesktopState.closeWindow(chip.modelData.id)
+                        }
+                    }
+                }
+            }
+        }
+    }
+    Delim {
+        visible: agent.on
+        leftPadding: Config.s(4)
     }
     Block {
         visible: Recorder.recording

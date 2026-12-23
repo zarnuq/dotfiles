@@ -5,7 +5,7 @@ description: Test graphical apps and Obsidian plugins on Miles's isolated headle
 
 # Isolated graphical testing
 
-`~/.local/bin/agent-desk` drives a private second river/Reach desktop (one
+`agent-desk` (grabbit, from `zarnuq/agent-desk`; source `~/Projects/agent-desk`) drives a private second river/Reach desktop (one
 1920×1200 screen, scale 1) with its own display, clipboard, D-Bus and
 accessibility bus. **Files are the real ones** (same home, same `~/notes`):
 edit only scratch copies. Details and recipes: [references/examples.md](references/examples.md).
@@ -36,6 +36,8 @@ edit only scratch copies. Details and recipes: [references/examples.md](referenc
 agent-desk start                              # idempotent
 eval "$(agent-desk claim my-task 120)"        # exports AGENT_DESK_CLAIM; lapses after 120 s idle
 agent-desk run -- APP …                       # prints the PID (kill PID ends it); log: runtime app-PID.log
+agent-desk run --wait-window APP -- APP …     # PID + new window id; a crash fails at once with exit code + log tail
+agent-desk logs PID --tail 20                 # the app's stdout/stderr (after a crash or odd behaviour)
 agent-desk wait-window APP --exact            # appId == APP; prints the window id (ids are never reused)
 agent-desk wait-idle                          # instead of sleeps; useless for network loads:
 agent-desk find-text 'Expected text' --timeout 20   # waits until OCR sees it
@@ -101,16 +103,31 @@ over. Every verb goes through the claim and pause checks, like input.
 
 ```sh
 agent-desk browser start                      # persistent profile ~/.local/state/agent-desk/firefox
+agent-desk browser start --binary chromium --extension ~/code/ext   # Chromium + an unpacked extension (same verbs)
+agent-desk browser extensions                 # its id + popup/options pages (chromedriver can't open those tabs)
 agent-desk browser open example.com           # prints the controls in view, numbered
+agent-desk browser open localhost:3000        # dev servers, homelab hosts and /paths need no scheme
 agent-desk browser controls [--all] [--find T] [--role R]
 agent-desk browser press 12                   # or by name: press 'Approve'
 agent-desk browser press Search --text 'night light' --enter
 agent-desk browser press City --text Copenhagen   # selects an option
+agent-desk browser fill Name=Ada Email=a@b.c Country=Norway Terms=on   # a whole form, read back; then press Save
+agent-desk browser hover Menu | drag Card 'Done column'   # hover menus; sliders, sortables, HTML5 drop zones
+agent-desk browser upload Avatar /tmp/photo.png   # file inputs (no native dialog); outside /tmp or cwd needs --confirmed
+agent-desk browser wait --text 'Saved' [--gone 'Loading' --control NAME --url PART --sel CSS --timeout S]
 agent-desk browser read                       # the page's text: answers "what does it say"
 agent-desk browser key Escape | type 'text' | scroll down | back | tabs | tab N | frames | frame N
 agent-desk browser dialog accept|dismiss      # a page alert/confirm/prompt
 agent-desk browser download 'Get report'      # prints the saved path in ~/Downloads/agent-desk
-agent-desk browser shot [--full]              # only when the DOM can't answer (canvas, layout)
+agent-desk browser report /tmp/qa-home        # QA gate evidence: shot, console, dead links, controls, text, report.md PASS/FAIL
+agent-desk browser console                    # JS errors, rejections, failed loads since the last read (after an action that "did nothing")
+agent-desk browser net --failed --body        # fetch/XHR status + time; what the API answered after a submit (query strings elided)
+agent-desk browser responsive /tmp/qa-widths  # shot per width (360…1440) + the element that scrolls sideways (exit 1)
+agent-desk browser a11y --tab 15              # names, labels, alt, contrast, headings + Tab order/focus rings (exit 1)
+agent-desk browser links --check              # dead links/images/styles on this page (exit 1); other hosts only with --external
+agent-desk browser storage [clear --confirmed]   # this site's cookies/storage by name; clear for a clean run (ends sign-ins)
+agent-desk browser viewport 390x844           # phone layout (CSS px); viewport reset afterwards
+agent-desk browser shot [--full | --sel CSS | --control N]   # only when the DOM can't answer (canvas, layout)
 ```
 
 - Numbers are stable: a control keeps its number while it is on the page, and
@@ -120,7 +137,10 @@ agent-desk browser shot [--full]              # only when the DOM can't answer (
 - `press`, `type` and `key` print what the action did: the page it navigated
   to, or the controls that are new, changed or gone, and text that appeared.
   That report is the check. "No change" means look again (`read`, `shot`).
-- `press --text` reads the field back and fails (exit 1) if it holds something
+- After a press that starts async work (a save, a search, a client-side
+  route), `wait` for what should appear instead of `sleep`: exit 3 on timeout
+  names what is still missing.
+- `press --text` and `fill` read fields back and fails (exit 1) if it holds something
   else (a mask or autocomplete rewrote it).
 - Exit 4 is a guard: a secret field (password, card, one-time code) is never
   filled, paste is refused, and a control that deletes data or spends money
@@ -143,10 +163,11 @@ agent-desk browser shot [--full]              # only when the DOM can't answer (
 ## Obsidian / doc-works
 
 ```sh
-cd ~/Projects/doc-works && npm run build && npm run test:gui   # the suite (npm/node: Portage, /usr/bin)
-agent-desk obsidian --plugin-dir ~/Projects/doc-works          # manual use
+cd ~/Projects/DocWorks && npm run build && npm run test:gui   # the suite (npm/node: Portage, /usr/bin)
+agent-desk obsidian --plugin-dir ~/Projects/DocWorks           # manual use (bare `obsidian` reuses the last build)
+agent-desk obsidian-reload                                     # after a rebuild: reinstall + re-enable, no relaunch
 agent-desk obsidian-cli eval 'code=JSON.stringify([app.vault.adapter.basePath, app.vault.configDir, app.workspace.getActiveFile()?.path])'
-cp ~/Projects/doc-works/tests/fixtures/sample.docx ~/notes/doc-works-test/my-test.docx
+cp ~/Projects/DocWorks/tests/fixtures/sample.docx ~/notes/doc-works-test/my-test.docx
 agent-desk obsidian-reveal doc-works-test/my-test.docx         # prints X Y of its explorer row
 agent-desk move X Y && agent-desk click left                   # opens it
 ```

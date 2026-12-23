@@ -1,5 +1,4 @@
 pragma ComponentBehavior: Bound
-import Quickshell
 import QtQuick
 import ".."   // Theme, Config, Txt and the root singletons
 
@@ -89,56 +88,6 @@ Item {
     // Every button the same width, capped, shrinking together to fit.
     readonly property int buttonWidth: Math.max(0, Math.floor(Math.min(root.maxButtonWidth,
         (root.leftover - root.spacing * root.currentWins.length) / Math.max(root.currentWins.length, 1))))
-
-    // App icon path for an app_id, or "" for none. Reading
-    // DesktopEntries.applications.values makes the binding that calls this
-    // re-run when the asynchronous .desktop scan lands (see notes/Launcher.md);
-    // without it a hot reload would leave every icon on the letter fallback.
-    function iconFor(appId) {
-        void DesktopEntries.applications.values;
-        if (!appId)
-            return "";
-        var entry = DesktopEntries.heuristicLookup(appId);
-        var path = entry && entry.icon ? Quickshell.iconPath(entry.icon, true) : "";
-        return path !== "" ? path : Quickshell.iconPath(appId, true);
-    }
-
-    // A window's icon, or — when nothing resolves — the first letter of its
-    // app_id (else title) in a small box, so a window never renders blank.
-    component AppGlyph: Item {
-        id: glyph
-        required property var win
-        required property color fg
-        width: root.iconSize
-        height: root.iconSize
-
-        Image {
-            id: img
-            anchors.fill: parent
-            visible: img.source != "" && img.status !== Image.Error
-            sourceSize.width: root.iconSize
-            sourceSize.height: root.iconSize
-            fillMode: Image.PreserveAspectFit
-            source: root.iconFor(glyph.win.appId)
-        }
-
-        Rectangle {
-            visible: !img.visible
-            anchors.centerIn: parent
-            width: root.iconSize - root.s(2)
-            height: width
-            color: "transparent"
-            border.width: root.s(1)
-            border.color: glyph.fg
-
-            Txt {
-                anchors.centerIn: parent
-                text: (glyph.win.appId || glyph.win.title || "?").charAt(0).toUpperCase()
-                color: glyph.fg
-                font.pixelSize: Math.round(root.iconSize * 0.6)
-            }
-        }
-    }
 
     clip: true
 
@@ -242,6 +191,7 @@ Item {
                                     anchors.verticalCenter: parent.verticalCenter
                                     win: btn.modelData
                                     fg: btn.fg
+                                    size: root.iconSize
                                 }
 
                                 Txt {
@@ -288,6 +238,7 @@ Item {
                             required property var modelData
                             win: mini.modelData
                             fg: Theme.overlay1
+                            size: root.iconSize
                         }
                     }
                 }
