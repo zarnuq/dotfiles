@@ -1,10 +1,10 @@
 # Written by grabbit. `grabbit update` bumps versions.
 
 [agent-desk]
-version = "main-9043597"
+version = "main-229a587"
 spec = "bdf0bd52e9f2504d9c7666b17fdff5633fedd915da3bc526181266435f6cbf8c"
-url = "https://github.com/zarnuq/agent-desk/archive/9043597d823c9330a8644b3f9e9ecb3669ca5ddd.tar.gz"
-hash = "sha256:77d9ca9ce216ff4ad722e1c422018ef6d7d2b1886eef024e02fa3752cc12a6a3"
+url = "https://github.com/zarnuq/agent-desk/archive/229a58748f4b8113c56d9972820ae4c91811c607.tar.gz"
+hash = "sha256:3d1ae4199a1a6f8b5367a90576fbff3bf11b8e7ae1f8faf3d39d6ac4a917a9f4"
 source = "github"
 
 [agy]
@@ -32,6 +32,18 @@ spec = "2e4c4a3c1f4bade1a581bca991ce2ce651c40372477a06a4fe98b66eae2d7e57"
 url = "https://github.com/openai/codex/releases/download/rust-v0.180.0/codex-package-x86_64-unknown-linux-musl.tar.gz"
 hash = "sha256:2cb8bcc392ab7d5a18e767bbd7350fbd88d499ada25d6ba7baaf33dc10b70cb2"
 source = "github"
+
+[grabbit]
+version = "v0.1.0-12"
+spec = "f39a8c9e85451b3f311c14899b938044cf88a869abed87501f96ebce0d576e61"
+url = "https://github.com/zarnuq/grabbit/releases/download/v0.1.0-12/grabbit-x86_64-unknown-linux-musl.tar.gz"
+hash = "sha256:7ba714e902012430d19dc645507204e5d612024038dfc4be5d7b4f04c100c48f"
+source = "github"
+
+[hexyl]
+version = "0.17.0"
+spec = "ca9208633df8f0652722f5e61016370004b871a487aaabc3d4551fa9336499fd"
+source = "cargo"
 
 [kiro]
 version = "1.7.76"
@@ -65,6 +77,20 @@ version = "c974c114-c9b28132"
 spec = "6ecd895f63b9a84bcb202558e101dd3b7df812b7edd618ccf80e61924a775fd8"
 pins = ["aiohappyeyeballs==2.7.1", "aiohttp==3.14.5", "aiosignal==1.4.0", "angr-data==0.3.0", "angr==10.0.9", "anyio==4.16.0", "archinfo==10.0.9", "arpy==1.1.1", "asn1crypto==1.5.1", "attrs==26.1.0", "bcrypt==5.1.0", "beautifulsoup4==4.15.0", "bitarray==3.13.0", "bitstring==4.4.0", "blinker==1.9.0", "cachetools==8.0.5", "capstone==5.0.9", "cart==1.2.3", "certifi==2026.11.20", "cffi==2.1.1", "charset-normalizer==3.5.3", "cle==10.0.9", "click-plugins==1.1.1.2", "click==8.5.1", "colorama==0.4.6", "colored-traceback==0.4.2", "cryptography==51.0.1", "cxxheaderparser==2.2.0", "distlib==0.4.5", "dnspython==2.9.2", "filelock==4.7.0", "Flask==3.1.3", "frozenlist==1.8.0", "gitdb==4.0.12", "GitPython==3.2.1", "gmpy2==2.3.2", "h11==0.16.0", "httpcore==1.0.9", "httpx==0.29.0", "idna==3.22", "impacket==0.13.1", "intervaltree==3.2.1", "invoke==3.0.3", "itsdangerous==2.2.0", "Jinja2==3.1.6", "jmespath==1.1.0", "jsonschema-specifications==2025.9.1", "jsonschema==4.26.0", "ldap3==2.9.1", "ldapdomaindump==0.10.0", "lmdb==3.0.0", "lxml==6.2.1", "Mako==1.4.3", "markdown-it-py==4.4.0", "MarkupSafe==3.0.4", "mdurl==0.1.2", "minidump==0.0.24", "mpmath==1.3.0", "msgspec==0.23.0", "mulpyplexer==0.9", "multidict==7.3.0", "netaddr==1.3.0", "networkx==3.7", "numpy==2.5.5", "opencv-python==5.1.0.95", "packaging==26.4", "paramiko==5.1.0", "passlib==1.9.6", "pefile==2024.8.26", "platformdirs==4.16.0", "plumbum==2.0.2", "propcache==0.5.4", "protobuf==7.37.1", "psutil==7.2.2", "pwntools==4.15.1", "pyasn1==0.6.5", "pyasn1_modules==0.4.2", "pycdlib==1.23.0", "pycparser==3.12", "pycryptodome==4.8.0", "pycryptodomex==3.24.2", "pydemumble==0.1.3", "pyelftools==0.33", "Pygments==2.21.1", "pymongo==4.20.3", "PyNaCl==1.6.2", "pyOpenSSL==26.5.1", "pypcode==4.1.0", "pyserial==3.5", "PySocks==1.7.1", "pyspnego==0.13.0", "python-dateutil==4.0.0", "python-discovery==1.9.15", "python-nmap==0.7.1", "pyvex==10.0.9", "pywinrm==0.5.0", "pyxbe==1.0.4", "pyxdia==0.1.1", "PyYAML==6.0.5", "referencing==0.37.0", "requests-file==3.0.1", "requests==2.34.2", "requests_ntlm==1.3.0", "rich==15.0.0", "ROPGadget==7.7", "rpds-py==2026.9.1", "rpyc==6.0.2", "scapy==2.8.0", "shodan==1.31.0", "six==1.17.0", "smmap==5.0.3", "sortedcontainers==2.4.0", "soupsieve==4.1.6", "sympy==1.14.0", "tabulate==0.10.0", "termcolor==3.4.0", "tibs==0.5.7", "tldextract==5.4.0", "typing_extensions==4.16.0", "tzdata==2026.6", "uefi_firmware==1.17", "unicorn==2.1.4", "unix-ar==0.2.1", "urllib3==2.8.1", "virtualenv==21.19.0", "websocket-client==1.9.2", "Werkzeug==3.1.9", "xlsxwriter==3.3.7", "xmljson==0.2.1", "xmltodict==1.1.1", "yarl==1.25.1", "z3-solver==5.5.0.0", "zstandard==0.26.0"]
 source = "pypi"
+
+[rustcord]
+version = "v0.4.54"
+spec = "ec13f44c48cffcb065d5e76d676e0db437ed0c0534d8e037864b8b0a8e947fbf"
+url = "https://github.com/VRonGitHub/RustCord/releases/download/v0.4.54/RustCord-0.4.54-linux-x86_64.tar.gz"
+hash = "sha256:ffbf53736e054587f934f9182aeb042bfc3136c285c1e1628fc504aaba2dceda"
+source = "github"
+
+["uv@latest"]
+version = "0.14.0"
+spec = "4fbe3a1a1413039a7745b38f7ee4db61f380d0130931cb778b6cc1665727d415"
+url = "https://github.com/astral-sh/uv/releases/download/0.14.0/uv-x86_64-unknown-linux-gnu.tar.gz"
+hash = "sha256:5ef099434875a9c9178db4c6d058b829f9b0619aaf9258ee38dec848acc216b9"
+source = "toolchains"
 
 [vibe]
 version = "3.2.8"

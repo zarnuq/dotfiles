@@ -13,7 +13,8 @@
 github:
   codex: { src: openai/codex, asset: codex-package-x86_64-unknown-linux-musl.tar.gz, bin: { codex: bin/codex } }
   opencode: sst/opencode
-  # grabbit: zarnuq/grabbit   # updates itself; uncomment once a release newer than v0.1.0-2 is out (that one can't read this file)
+  grabbit: zarnuq/grabbit
+  rustcord: VRonGitHub/RustCord   # prebuilt; aur/rustcord-bin lags behind releases
   agent-desk: { src: zarnuq/agent-desk, ref: main, build: "cargo build --release --locked && cp target/release/agent-desk $OUT/" }   # CLI, supervisor and `agent-desk pane`
 
 
@@ -64,7 +65,6 @@ feed:
 # the host: the Wayland plugin where Qt is, the GPU's OpenCL driver where OpenCL is).
 defaults:
   minimal: true       # strip docs, man pages and translations
-  keep: 3             # generations gc keeps (gen 0 and current always stay)
 
 # Rolling Arch: grabbit update arch pulls the latest; rollback if one breaks.
 # grabbit env arch list|diff|rollback|gc|plan|search CMD|switch
@@ -78,6 +78,7 @@ arch:                     # the arch module: backend pacman, archlinux:base, a m
     obsidian:
     nemo:
     remmina:
+    freerdp:   # remmina's RDP plugin (optional dependency)
     inetutils:
     nfs-utils: { testcmd: showmount --version }   # showmount; mounting NFS needs root (Portage)
     code: { testcmd: code --version }   # VS Code, open-source build (Open VSX extensions)
@@ -102,6 +103,8 @@ arch:                     # the arch module: backend pacman, archlinux:base, a m
     jre21-openjdk:   # Minecraft 1.20.5-1.21 (ATM10)
     jre25-openjdk:   # newer Minecraft, GTNH
     rbw:
+    aur/oci-cli:
+    aur/legcord:
 
 kali:                     # the kali module: kali-last-release, the kali-last-snapshot source, kali-menu
   recommends: false   # hard Depends only
@@ -175,3 +178,6 @@ kali:                     # the kali module: kali-last-release, the kali-last-sn
     steghide:
     stegseek:
     libimage-exiftool-perl: { testcmd: exiftool -ver }
+
+cargo:
+  hexyl:

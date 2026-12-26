@@ -134,6 +134,7 @@ Scope {
                 fontSize: root.fontSize
                 trayIconSize: root.trayIconSize
                 screenName: bar.modelData.name
+                room: bar.width - taskbar.wanted - root.s(6)
                 anchors {
                     right: parent.right
                     top: parent.top
@@ -148,6 +149,7 @@ Scope {
             //    desktop row above and the title region below stand in,
             //    unchanged.
             BarTaskbar {
+                id: taskbar
                 visible: Reach.windowsKnown
                 anchors { left: parent.left; right: status.left; top: parent.top; bottom: parent.bottom }
                 outputName: bar.modelData.name

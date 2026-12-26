@@ -30,6 +30,9 @@ trust_level = "trusted"
 [projects."/home/miles/Projects/grabbit"]
 trust_level = "trusted"
 
+[projects."/home/miles/Projects/DocWorks"]
+trust_level = "trusted"
+
 [tui]
 screen_reader_detection_done = true
 status_line = [

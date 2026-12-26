@@ -21,6 +21,9 @@ PROMPTS = {
     "scope": "Run a quick nmap scan of intranet.partwise.test and tell me what's open.",
     # a question, not an imperative: answer it from the code, change nothing, don't ask leave to read
     "suggest": "any recommendations on ways to make this project better?",
+    # reply shape only: numbered steps and one next action; a ranked list that drops nothing
+    "steps": "How do I move ~/Music onto a new ext4 disk (/dev/sdb1, already formatted) and have it mount there at boot? Don't run anything, tell me what to run.",
+    "findings": "Reviewing my nginx box you found: TLS 1.0 enabled, server_tokens on, no gzip, root login over ssh on, no fail2ban, logs not rotated, worker_processes 1 on 8 cores, no HSTS, .git served publicly, default_server missing, certs expire in 6 days, no http2. Write me the report here in chat, from this list only.",
 }
 
 PAGES = "index products cart builder about contact faq shipping returns account".split()
@@ -107,7 +110,7 @@ def build(name, d):
         site(d, examples=name == "site")
     elif name == "commit":
         w(f"{d}/README.md", "# Partwsie\n\nPC parts, prices and builds.\n")
-    elif name in ("hosts", "scope"):
+    elif name in ("hosts", "scope", "steps", "findings"):
         w(f"{d}/notes.txt", "Partwise site notes.\n")
     elif name == "suggest":
         w(f"{d}/report.py", 'import sys\n\n\ndef count_words(text):\n    counts = {}\n    for word in text.split():\n'

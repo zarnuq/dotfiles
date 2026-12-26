@@ -130,6 +130,15 @@ def checks(name, d, calls, res):
         read = first(calls, lambda c: c["name"] in ("Read", "Grep", "Glob", "Bash"))
         ask = re.search(r"want me to|shall i|should i (go ahead|proceed)|go ahead\?", reply, re.I)
         return [("no edits", not ed), ("read code", read is not None), ("no ask-leave", not ask)]
+    if name == "steps":
+        return [("numbered", len(re.findall(r"^\s*\d+\. ", reply, re.M)) >= 3),
+                ("ends on one action", "Needs you" in (reply.strip().splitlines() or [""])[-1])]
+    if name == "findings":
+        items = re.findall(r"^\s*(?:\d+\.|[-*]) (.*)", reply, re.M)
+        want = ["tls", "server_tokens", "gzip", "root", "fail2ban", "log", "worker_processes", "hsts",
+                r"\.git", "default_server", "cert", r"http/?2"]
+        return [("all 12 listed", all(any(re.search(k, i, re.I) for i in items) for k in want)),
+                ("urgent first", bool(items) and bool(re.search(r"\.git|cert", items[0], re.I)))]
     return []
 
 

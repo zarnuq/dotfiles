@@ -7,14 +7,38 @@ import QtQuick
 Singleton {
     id: root
 
-    /// The pane is one window per runtime (it exits at once if already open).
-    function openPane(): void {
-        Quickshell.execDetached([root.executable, "pane"]);
+    /// Opens the pane on the shown session. It is one window for all sessions: a
+    /// second launch exits, and the open one reads the tab it should show from
+    /// pane.show (written here because the launch itself never asks for main).
+    /// With a window id, that window is focused first, as the person (see
+    /// closeWindow), which also switches the session to its desktop.
+    function openPane(id): void {
+        Quickshell.execDetached(["sh", "-c",
+            'if [ -n "$2" ]; then\n'
+            + '  out=$(env -u AGENT_DESK_CLAIM AGENT_DESK_AS_USER=1 "$0" -s "$1" focus "$2" 2>&1) || '
+            + 'notify-send -a "Agent desktop" -- "Focus failed" "$out"\n'
+            + 'fi\n'
+            + '[ -d "$3" ] && printf %s "$1" > "$3/pane.show"\n'
+            + 'exec "$0" -s "$1" pane',
+            root.executable, root.shownName, id === undefined ? "" : String(id), root.runtimePath]);
     }
 
     readonly property var stopped: ({ running: false, paused: false, manual: false, windows: [] })
     property var status: root.stopped
     property string error: ""
+
+    // The session the bar shows: the tab last open in the pane, which records it
+    // in pane.json. Main when that one isn't running, or with a pane too old to
+    // say. `status` stays main's: the notifications below are about main.
+    property string paneSession: "main"
+    property var paneStatus: root.stopped
+    readonly property bool showsPane: root.paneSession !== "main" && !!root.paneStatus.running
+    readonly property string shownName: root.showsPane ? root.paneSession : "main"
+    readonly property var shown: root.showsPane ? root.paneStatus : root.status
+    readonly property string shownRuntime: root.runtimePath + (root.showsPane ? "/sessions/" + root.paneSession : "")
+    // Ids are per session, so what is closing is keyed by both.
+    function closingKey(id): string { return root.shownName + " " + id; }
+
     readonly property string readError: "Cannot read desktop status"
     readonly property string runtimePath: Quickshell.env("AGENT_DESK_RUNTIME") || Config.runtimeDir + "/agent-desk"
     // grabbit installs it (zarnuq/agent-desk); the shell's PATH may lack grabbit's bin.
@@ -36,27 +60,27 @@ Singleton {
     /// can dim it before the status file catches up.
     function closeWindow(id): void {
         var c = Object.assign({}, root.closing);
-        c[id] = Date.now();
+        c[root.closingKey(id)] = Date.now();
         root.closing = c;
         Quickshell.execDetached(["sh", "-c",
-            'out=$(env -u AGENT_DESK_CLAIM AGENT_DESK_AS_USER=1 "$0" close "$1" 2>&1) || '
+            'out=$(env -u AGENT_DESK_CLAIM AGENT_DESK_AS_USER=1 "$0" -s "$2" close "$1" 2>&1) || '
             + 'notify-send -a "Agent desktop" -- "Close failed" "$out"',
-            root.executable, String(id)]);
+            root.executable, String(id), root.shownName]);
     }
 
-    // id -> when its close was asked. Dropped once the window leaves the
-    // status, or after 5 s (an app that asked to confirm, or refused).
+    // closingKey -> when its close was asked. Dropped once the window leaves the
+    // shown session, or after 5 s (an app that asked to confirm, or refused).
     property var closing: ({})
     Timer {
         interval: 1000
         repeat: true
         running: Object.keys(root.closing).length > 0
         onTriggered: {
-            var live = (root.status.windows || []).map(w => String(w.id));
+            var live = (root.shown.windows || []).map(w => root.closingKey(w.id));
             var c = {};
-            for (var id in root.closing)
-                if (live.indexOf(id) !== -1 && Date.now() - root.closing[id] < 5000)
-                    c[id] = root.closing[id];
+            for (var key in root.closing)
+                if (live.indexOf(key) !== -1 && Date.now() - root.closing[key] < 5000)
+                    c[key] = root.closing[key];
             root.closing = c;
         }
     }
@@ -120,6 +144,35 @@ Singleton {
         onLoadFailed: root.status = root.stopped
     }
 
+    FileView {
+        id: paneFile
+        path: root.runtimePath + "/pane.json"
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+        onLoaded: {
+            var name = "";
+            try { name = JSON.parse(paneFile.text()).session; } catch (e) {}
+            name = /^[a-z0-9_][a-z0-9_-]{0,23}$/.test(name) ? name : "main";
+            if (name === root.paneSession) return;
+            root.paneStatus = root.stopped; // never the old session's windows under the new name
+            root.paneSession = name;
+        }
+        onLoadFailed: root.paneSession = "main"
+    }
+
+    FileView {
+        id: paneStateFile
+        path: root.paneSession === "main" ? "" : root.runtimePath + "/sessions/" + root.paneSession + "/status.json"
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+        onLoaded: {
+            try { root.paneStatus = JSON.parse(paneStateFile.text()); } catch (e) {}
+        }
+        onLoadFailed: root.paneStatus = root.stopped
+    }
+
     // Also discovers a runtime directory created after the shell started.
     // FileView reads directly; no subprocess poll is needed.
     Timer {
@@ -127,7 +180,11 @@ Singleton {
         running: true
         repeat: true
         triggeredOnStart: true
-        onTriggered: stateFile.reload()
+        onTriggered: {
+            stateFile.reload();
+            paneFile.reload();
+            if (root.paneSession !== "main") paneStateFile.reload();
+        }
     }
 
     Process {

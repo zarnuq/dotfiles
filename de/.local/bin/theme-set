@@ -23,6 +23,7 @@ Outputs, all in $XDG_STATE_HOME/theme unless noted:
   zhimmer.zsh    zhimmer's colour tables; sourced by new shells (theme-file)
   ~/.config/reach/colors.zon            border colours; reach reloads on SIGHUP
                  (gitignored, same reason as btop)
+  ~/.config/agent-desk/style.css        the agent-desk pane; an open one follows it live
   <zen profile>/chrome/user{Chrome,Content}.css   for every Zen profile
                  (see zen_profiles); Zen reads them at startup only
   <vault>/.obsidian/snippets/palette.css   for every vault Obsidian knows;
@@ -46,6 +47,7 @@ CONFIG = Path(os.environ.get("XDG_CONFIG_HOME") or HOME / ".config") / "theme"
 STATE = Path(os.environ.get("XDG_STATE_HOME") or HOME / ".local/state") / "theme"
 BTOP = HOME / ".config/btop/themes/current.theme"
 REACH = HOME / ".config/reach/colors.zon"
+AGENT_DESK = CONFIG.parent / "agent-desk/style.css"
 
 # Catppuccin key <- matugen role (dark scheme). Plain names are entries of
 # matugen's "colors"; "palette:tone" picks a tone from its tonal palettes, for
@@ -175,6 +177,7 @@ def apply(pal):
     write(STATE / "zhimmer.zsh", render(t / "zhimmer.zsh", pal))
     if write(REACH, render(t / "reach-colors.zon", pal)):
         subprocess.run([str(Path.home() / ".local/bin/session-signal"), "reach", "HUP"])
+    write(AGENT_DESK, render(t / "agent-desk.css", pal))
     for profile in zen_profiles():
         ensure_stylesheets_pref(profile)
         write(profile / "chrome/userChrome.css", render(t / "zen-userChrome.css", pal))

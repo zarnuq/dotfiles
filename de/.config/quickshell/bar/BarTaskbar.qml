@@ -74,8 +74,8 @@ Item {
         var g = root.groupFor(root.current);
         return g ? g.windows : [];
     }
-    // Width left for the current group's buttons (with their leading gaps).
-    readonly property int leftover: {
+    // Labels, dividers and the other desktops' icons.
+    readonly property int fixedWidth: {
         var used = Math.max(0, root.shown.length - 1) * root.dividerWidth;
         for (var i = 0; i < root.shown.length; i++) {
             var d = root.shown[i];
@@ -83,8 +83,14 @@ Item {
             if (d !== root.current)
                 used += root.collapsedWidth(root.groupFor(d).windows.length);
         }
-        return Math.max(0, root.width - used);
+        return used;
     }
+    // The least the bar leaves it: every desktop, and buttons that still show some title. The
+    // agent desktop's chips on the status side give way for it (Bar.qml). Not from root.width,
+    // which is what they leave.
+    readonly property int wanted: root.fixedWidth + Math.max(root.currentWins.length, 1) * (root.spacing + root.s(160))
+    // Width left for the current group's buttons (with their leading gaps).
+    readonly property int leftover: Math.max(0, root.width - root.fixedWidth)
     // Every button the same width, capped, shrinking together to fit.
     readonly property int buttonWidth: Math.max(0, Math.floor(Math.min(root.maxButtonWidth,
         (root.leftover - root.spacing * root.currentWins.length) / Math.max(root.currentWins.length, 1))))
